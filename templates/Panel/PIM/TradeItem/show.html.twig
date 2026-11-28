@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ detail.code }} — Trade item{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">{{ detail.code }}</h1>
+            <small class="text-muted">Product: <code>{{ detail.productCode }}</code></small>
+            <div class="mt-1">
+                <span class="badge {{ detail.statusBadgeClass }}">{{ detail.statusLabel }}</span>
+                {% if detail.isCurrentlyOrderable %}
+                    <span class="badge bg-success">Orderable</span>
+                {% elseif detail.isOrderable %}
+                    <span class="badge bg-warning text-dark">Not orderable</span>
+                {% else %}
+                    <span class="badge bg-secondary">Disabled</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('panel_trade_items_edit', {pid: detail.productId, id: detail.id}) }}" class="btn btn-outline-secondary">Edit</a>
+            <a href="{{ path('panel_trade_items_index', {pid: detail.productId}) }}" class="btn btn-outline-secondary">← Back</a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    <h2 class="h6">Status</h2>
+    <form method="post" action="{{ path('panel_trade_items_status', {pid: detail.productId, id: detail.id}) }}" class="d-flex gap-2 mb-3">
+        <input type="hidden" name="_token" value="{{ csrf_token('status-trade-item' ~ detail.id) }}">
+        <select name="status" class="form-select" style="width:auto;">
+            {% for s in allowedStatuses %}
+                <option value="{{ s.value }}" {% if s.value == detail.status %}selected{% endif %}>{{ s.label }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-primary" style="background:var(--accent);border:none;">Set status</button>
+    </form>
+
+    <h2 class="h6">Identity</h2>
+    <dl class="row small">
+        <dt class="col-sm-3">Code</dt><dd class="col-sm-9"><code>{{ detail.code }}</code></dd>
+        <dt class="col-sm-3">External ID</dt><dd class="col-sm-9"><code>{{ detail.externalId ?? '—' }}</code></dd>
+        <dt class="col-sm-3">GTIN</dt><dd class="col-sm-9"><code>{{ detail.gtin ?? '—' }}</code></dd>
+        <dt class="col-sm-3">Supplier code</dt><dd class="col-sm-9">{{ detail.supplierCode ?? '—' }}</dd>
+    </dl>
+
+    <h2 class="h6 mt-4">Physical</h2>
+    <dl class="row small">
+        <dt class="col-sm-3">Weight</dt><dd class="col-sm-9">{{ detail.weight ? detail.weight ~ ' ' ~ (detail.weightUom ?? '') : '—' }}</dd>
+        <dt class="col-sm-3">Dimensions</dt><dd class="col-sm-9">
+            {% if detail.width or detail.height or detail.depth %}
+                {{ detail.width ?? '?' }} × {{ detail.height ?? '?' }} × {{ detail.depth ?? '?' }} {{ detail.dimensionUom ?? '' }}
+            {% else %}—{% endif %}
+        </dd>
+        <dt class="col-sm-3">Volume</dt><dd class="col-sm-9">{{ detail.volume ? detail.volume ~ ' ' ~ (detail.volumeUom ?? '') : '—' }}</dd>
+    </dl>
+
+    <h2 class="h6 mt-4">Ordering</h2>
+    <dl class="row small">
+        <dt class="col-sm-3">Min order</dt><dd class="col-sm-9">{{ detail.minimumOrderQuantity ?? '—' }} {{ detail.orderUom ?? '' }}</dd>
+        <dt class="col-sm-3">Order multiple</dt><dd class="col-sm-9">{{ detail.orderMultiple ?? '—' }}</dd>
+        <dt class="col-sm-3">Make to stock</dt><dd class="col-sm-9">{{ detail.makeToStock ? 'Yes' : 'No' }}</dd>
+        <dt class="col-sm-3">Cuttable</dt><dd class="col-sm-9">{{ detail.isCuttable ? 'Yes' : 'No' }}</dd>
+        <dt class="col-sm-3">Delivery</dt><dd class="col-sm-9">
+            {% if detail.deliveryTimeMin or detail.deliveryTimeMax %}
+                {{ detail.deliveryTimeMin ?? '?' }}–{{ detail.deliveryTimeMax ?? '?' }} {{ detail.deliveryTimeUom ?? '' }}
+            {% else %}—{% endif %}
+        </dd>
+    </dl>
+
+    <h2 class="h6 mt-4">Packaging</h2>
+    <dl class="row small">
+        <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ detail.packageTypeCode ?? '—' }}</dd>
+        <dt class="col-sm-3">Packages</dt><dd class="col-sm-9">{{ detail.packages ?? '—' }}</dd>
+        <dt class="col-sm-3">Stackable</dt><dd class="col-sm-9">{{ detail.packagingStackable ?? '—' }}</dd>
+        <dt class="col-sm-3">Fragile</dt><dd class="col-sm-9">{{ detail.packageFragile ? 'Yes' : 'No' }}</dd>
+        <dt class="col-sm-3">Best before</dt><dd class="col-sm-9">{{ detail.packageBestBefore ? 'Yes' : 'No' }}</dd>
+    </dl>
+
+    <h2 class="h6 mt-4">Translations</h2>
+    {% if detail.translations is empty %}
+        <p class="text-muted small">No translations yet.</p>
+    {% else %}
+        <table class="table table-sm">
+            <thead><tr><th>Language</th><th>Title</th><th></th></tr></thead>
+            <tbody>
+            {% for lang, t in detail.translations %}
+                <tr>
+                    <td>{{ lang }}</td>
+                    <td>{{ t.title }}</td>
+                    <td class="text-end">
+                        <a href="{{ path('panel_trade_items_translation_edit', {pid: detail.productId, id: detail.id, lang: lang}) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if detail.availableLanguages is not empty %}
+        <div class="d-flex gap-2 mt-2">
+            <span class="text-muted small">Add language:</span>
+            {% for code, label in detail.availableLanguages %}
+                <a href="{{ path('panel_trade_items_translation_edit', {pid: detail.productId, id: detail.id, lang: code}) }}" class="btn btn-sm btn-outline-primary">{{ label }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <hr>
+    {% include 'panel/pim/tradeitem/_pricing_panel.html.twig' with {
+        detail: detail,
+        prices: prices,
+        vats: vats,
+        priceLists: priceLists,
+        vatTypes: vatTypes
+    } only %}
+
+    <hr>
+    <form method="post" action="{{ path('panel_trade_items_delete', {pid: detail.productId, id: detail.id}) }}"
+          onsubmit="return confirm('Delete this trade item permanently?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete-trade-item' ~ detail.id) }}">
+        <button class="btn btn-outline-danger">Delete trade item</button>
+    </form>
+</div>
+{% endblock %}

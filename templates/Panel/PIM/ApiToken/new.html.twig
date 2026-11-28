@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'ApiTokens_New_PageTitle'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:720px;width:100%;">
+    <h1 class="h4 mb-3">{{ 'ApiTokens_New_Heading'|trans }}</h1>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    {% if created %}
+        <div class="alert alert-success">
+            <h5 class="alert-heading">{{ 'ApiTokens_New_Created'|trans }}</h5>
+            <p class="mb-2">{{ 'ApiTokens_New_CopyWarning'|trans({'%strong_start%': '<strong>', '%strong_end%': '</strong>'})|raw }}</p>
+            <div class="input-group mb-2">
+                <input type="text" class="form-control font-monospace" value="{{ created.rawToken }}"
+                       readonly onclick="this.select();">
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="navigator.clipboard.writeText('{{ created.rawToken }}'); this.textContent='{{ 'ApiTokens_New_Copied'|trans }}';">
+                    {{ 'ApiTokens_New_Copy'|trans }}
+                </button>
+            </div>
+            <small>{{ 'ApiTokens_New_PasteHint'|trans }}</small>
+        </div>
+
+        <div class="alert alert-info small">
+            <strong>{{ 'ApiTokens_New_Details'|trans }}</strong><br>
+            {{ 'ApiTokens_New_LabelName'|trans }}: <strong>{{ created.view.name }}</strong><br>
+            {{ 'ApiTokens_New_LabelUser'|trans }}: {{ created.view.userIdentifier }}<br>
+            {{ 'ApiTokens_New_LabelExpires'|trans }}: {{ created.view.expiresAt|date('Y-m-d H:i') }}<br>
+            {{ 'ApiTokens_New_LabelTest'|trans }}:
+            <code>curl -H "Authorization: Bearer &lt;token&gt;" {{ app.request.schemeAndHttpHost }}/api/products</code>
+        </div>
+
+        <a href="{{ path('panel_api_tokens_index') }}" class="btn btn-primary" style="background:var(--accent);border:none;">
+            {{ 'ApiTokens_New_Done'|trans }}
+        </a>
+    {% else %}
+        <p class="text-muted small">
+            {{ 'ApiTokens_New_Intro'|trans({'%strong_start%': '<strong>', '%strong_end%': '</strong>'})|raw }}
+        </p>
+
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('new-api-token') }}">
+
+            <div class="mb-3">
+                <label class="form-label">{{ 'ApiTokens_New_FieldName'|trans }}</label>
+                <input name="name" value="{{ name }}" class="form-control" required maxlength="255"
+                       placeholder="{{ 'ApiTokens_New_FieldNamePlaceholder'|trans }}">
+                <div class="form-text">{{ 'ApiTokens_New_FieldNameHelp'|trans }}</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">{{ 'ApiTokens_New_FieldLifetime'|trans }}</label>
+                <select name="ttl_days" class="form-select">
+                    <option value="30"  {% if ttlDays == 30 %}selected{% endif %}>{{ 'ApiTokens_New_Ttl30'|trans }}</option>
+                    <option value="90"  {% if ttlDays == 90 %}selected{% endif %}>{{ 'ApiTokens_New_Ttl90'|trans }}</option>
+                    <option value="180" {% if ttlDays == 180 %}selected{% endif %}>{{ 'ApiTokens_New_Ttl180'|trans }}</option>
+                    <option value="365" {% if ttlDays == 365 %}selected{% endif %}>{{ 'ApiTokens_New_Ttl365'|trans }}</option>
+                    <option value="730" {% if ttlDays == 730 %}selected{% endif %}>{{ 'ApiTokens_New_Ttl730'|trans }}</option>
+                </select>
+                <div class="form-text">{{ 'ApiTokens_New_FieldLifetimeHelp'|trans }}</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" style="background:var(--accent);border:none;">{{ 'ApiTokens_New_Generate'|trans }}</button>
+                <a href="{{ path('panel_api_tokens_index') }}" class="btn btn-outline-secondary">{{ 'ApiTokens_New_Cancel'|trans }}</a>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

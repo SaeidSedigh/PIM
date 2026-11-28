@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block title %}DLQ Entry #{{ entry.id }}{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">DLQ entry #{{ entry.id }}</h1>
+            <small class="text-muted">Product <code>{{ entry.product.internalProductCode }}</code> → channel <strong>{{ entry.channel.name }}</strong></small>
+        </div>
+        <a href="{{ path('panel_sync_dlq_index') }}" class="btn btn-outline-secondary">← Back</a>
+    </div>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+
+    <dl class="row small">
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">
+            {% if entry.isResolved %}
+                <span class="badge bg-success">Resolved</span>
+                {% if entry.resolvedBy %}<small class="text-muted">by {{ entry.resolvedBy.userIdentifier }} at {{ entry.resolvedAt|date('Y-m-d H:i') }}</small>{% endif %}
+            {% else %}
+                <span class="badge bg-danger">Open</span>
+            {% endif %}
+        </dd>
+        <dt class="col-sm-3">Retry count</dt><dd class="col-sm-9">{{ entry.retryCount }} / 3</dd>
+        <dt class="col-sm-3">First failed</dt><dd class="col-sm-9">{{ entry.firstFailedAt|date('Y-m-d H:i:s') }}</dd>
+        {% if entry.lastRetriedAt %}<dt class="col-sm-3">Last retried</dt><dd class="col-sm-9">{{ entry.lastRetriedAt|date('Y-m-d H:i:s') }}</dd>{% endif %}
+        <dt class="col-sm-3">Error</dt>
+        <dd class="col-sm-9"><div class="alert alert-danger mb-0 p-2 small"><code>{{ entry.errorMessage }}</code></div></dd>
+    </dl>
+
+    <h2 class="h6 mt-4">Payload snapshot</h2>
+    <pre class="bg-light p-3 rounded small" style="max-height:400px;overflow:auto;">{{ payloadJson }}</pre>
+
+    <hr>
+
+    <div class="d-flex gap-2 flex-wrap">
+        {% if not entry.isResolved %}
+            <form method="post" action="{{ path('panel_sync_dlq_retry', {id: entry.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('retry-dlq' ~ entry.id) }}">
+                <button class="btn btn-primary" style="background:var(--accent);border:none;">Retry sync now</button>
+            </form>
+            <form method="post" action="{{ path('panel_sync_dlq_resolve', {id: entry.id}) }}"
+                  onsubmit="return confirm('Mark this entry as resolved without retrying?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('resolve-dlq' ~ entry.id) }}">
+                <button class="btn btn-outline-success">Mark resolved</button>
+            </form>
+        {% endif %}
+        <form method="post" action="{{ path('panel_sync_dlq_delete', {id: entry.id}) }}"
+              onsubmit="return confirm('Delete permanently?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete-dlq' ~ entry.id) }}">
+            <button class="btn btn-outline-danger">Delete entry</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

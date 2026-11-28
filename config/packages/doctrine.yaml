@@ -1,0 +1,54 @@
+doctrine:
+    dbal:
+        connections:
+            default:
+                url: '%env(resolve:DATABASE_URL)%'
+                driver: 'pdo_mysql'
+                server_version: '10.11'
+                charset: utf8mb4
+                profiling_collect_backtrace: '%kernel.debug%'
+
+            security:
+                url: 'sqlite:///%kernel.project_dir%/var/security.db'
+                driver: 'pdo_sqlite'
+                profiling_collect_backtrace: '%kernel.debug%'
+
+    orm:
+        default_entity_manager: default
+        entity_managers:
+            default:
+                connection: default
+                mappings:
+                    PIM:
+                        is_bundle: false
+                        type: attribute
+                        dir: '%kernel.project_dir%/src/PIM/Domain'
+                        prefix: 'App\PIM\Domain'
+                        alias: PIM
+                    DAM:
+                        is_bundle: false
+                        type: attribute
+                        dir: '%kernel.project_dir%/src/DAM/Domain'
+                        prefix: 'App\DAM\Domain'
+                        alias: PIM
+                    Domain:
+                        is_bundle: false
+                        type: attribute
+                        dir: '%kernel.project_dir%/src/Domain'
+                        prefix: 'App\Domain'
+                        alias: Domain
+                filters:               # <-- Moved here, inside the manager
+                    workstation:
+                        class: App\Infrastructure\Persistence\Doctrine\Filter\WorkstationFilter
+                        enabled: true
+
+            security:
+                connection: security
+                mappings:
+                    Security:
+                        is_bundle: false
+                        type: attribute
+                        dir: '%kernel.project_dir%/src/Security/Entity'
+                        prefix: 'App\Security\Entity'
+                        alias: Security
+            

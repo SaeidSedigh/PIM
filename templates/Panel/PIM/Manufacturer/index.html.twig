@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Manufacturers_Title'|trans }}{% endblock %}
+{% block user_role %}Workstation{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100 manufacturer-page">
+
+    {# Page header #}
+    <div class="manufacturer-page-header">
+        <div class="manufacturer-page-heading">
+            <div class="manufacturer-page-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+
+            <div>
+                <h1 class="h4 mb-1">{{ 'Manufacturers_Title'|trans }}</h1>
+                <p class="text-muted mb-0">
+                    {{ 'Manufacturers_Subtitle'|trans }}
+                </p>
+            </div>
+        </div>
+
+        <a href="{{ path('panel_manufacturers_new') }}"
+           class="btn manufacturer-create-btn">
+            <i class="bi bi-plus-lg"></i>
+            <span>{{ 'Manufacturers_New'|trans }}</span>
+        </a>
+    </div>
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success d-flex align-items-center gap-2 manufacturer-alert" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 manufacturer-alert" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+
+    {% if items is empty %}
+
+        {# Empty state #}
+        <div class="manufacturer-empty-state">
+            <div class="manufacturer-empty-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+
+            <h2 class="h5 mb-2">{{ 'Manufacturers_EmptyTitle'|trans }}</h2>
+
+            <p class="text-muted mb-3">
+                {{ 'Manufacturers_EmptyText'|trans }}
+            </p>
+
+            <a href="{{ path('panel_manufacturers_new') }}"
+               class="btn manufacturer-create-btn">
+                <i class="bi bi-plus-lg"></i>
+                {{ 'Manufacturers_CreateFirst'|trans }}
+            </a>
+        </div>
+
+    {% else %}
+
+        {# Table toolbar #}
+        <div class="manufacturer-table-toolbar">
+            <div>
+                <span class="manufacturer-count-badge">
+                    <i class="bi bi-buildings"></i>
+                    {{ 'Manufacturers_Count'|trans({'%count%': items|length}) }}
+                </span>
+            </div>
+
+            <div class="manufacturer-toolbar-note">
+                <i class="bi bi-info-circle"></i>
+                {{ 'Manufacturers_RegistryNote'|trans }}
+            </div>
+        </div>
+
+        {# Manufacturer table #}
+        <div class="manufacturer-table-wrapper">
+            <table class="table align-middle manufacturer-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'Manufacturers_ColManufacturer'|trans }}</th>
+                        <th>{{ 'Manufacturers_ColCountry'|trans }}</th>
+                        <th>{{ 'Manufacturers_ColExternalId'|trans }}</th>
+                        <th class="text-end">{{ 'Manufacturers_ColBrands'|trans }}</th>
+                        <th>{{ 'Manufacturers_ColStatus'|trans }}</th>
+                        <th class="text-end">{{ 'Manufacturers_ColActions'|trans }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for m in items %}
+                    <tr>
+                        <td>
+                            <div class="manufacturer-identity">
+                                <div class="manufacturer-row-icon">
+                                    <i class="bi bi-building"></i>
+                                </div>
+
+                                <div class="manufacturer-identity-content">
+                                    <strong class="manufacturer-name">{{ m.name }}</strong>
+                                    <span class="manufacturer-row-subtitle">
+                                        {{ 'Manufacturers_ColManufacturer'|trans }}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if m.countryCode %}
+                                <span class="manufacturer-country">
+                                    <i class="bi bi-globe2"></i>
+                                    {{ m.countryCode }}
+                                </span>
+                            {% else %}
+                                <span class="manufacturer-muted-value">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if m.externalId %}
+                                <code class="manufacturer-external-id">{{ m.externalId }}</code>
+                            {% else %}
+                                <span class="manufacturer-muted-value">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end">
+                            <a href="{{ path('panel_brands_index', {manufacturer: m.id}) }}"
+                               class="manufacturer-brand-count"
+                               title="{{ 'Manufacturers_ViewBrands'|trans }}">
+                                <i class="bi bi-tags"></i>
+                                <span>{{ m.brandCount }}</span>
+                            </a>
+                        </td>
+
+                        <td>
+                            {% if m.isActive %}
+                                <span class="manufacturer-status manufacturer-status-active">
+                                    <span class="manufacturer-status-dot"></span>
+                                    {{ 'Manufacturers_StatusActive'|trans }}
+                                </span>
+                            {% else %}
+                                <span class="manufacturer-status manufacturer-status-inactive">
+                                    <span class="manufacturer-status-dot"></span>
+                                    {{ 'Manufacturers_StatusInactive'|trans }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="manufacturer-row-actions">
+                                <a href="{{ path('panel_manufacturers_show', {id: m.id}) }}"
+                                   class="btn manufacturer-view-btn">
+                                    <i class="bi bi-arrow-up-right-square"></i>
+                                    <span>{{ 'Manufacturers_View'|trans }}</span>
+                                </a>
+
+                                <a href="{{ path('panel_brands_index', {manufacturer: m.id}) }}"
+                                   class="btn manufacturer-brands-btn">
+                                    <i class="bi bi-tags"></i>
+                                    <span>{{ 'Manufacturers_Brands'|trans }}</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}

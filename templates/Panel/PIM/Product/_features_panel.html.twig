@@ -1,0 +1,146 @@
+<h2 class="h6 mt-4">Custom features</h2>
+
+{% if customAttachments is empty %}
+    <p class="text-muted small">No custom classes attached. Attach one below to add feature values.</p>
+{% else %}
+    {% for a in customAttachments %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <strong>{{ a.className }}</strong>
+                    <code class="small text-muted ms-2">{{ a.classCode }}</code>
+                    {% if a.classIsDeprecated %}<span class="badge bg-secondary ms-2">Deprecated</span>{% endif %}
+                    {% if a.missingRequiredFeatureCodes is not empty %}
+                        <span class="badge bg-warning text-dark ms-2">
+                            Missing required: {{ a.missingRequiredFeatureCodes|join(', ') }}
+                        </span>
+                    {% endif %}
+                </div>
+                <form method="post"
+                      action="{{ path('panel_products_features_detach', {id: product.id, aid: a.attachmentId}) }}"
+                      onsubmit="return confirm('Detach this class? All feature values will be lost.');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('detach-class' ~ a.attachmentId) }}">
+                    <button class="btn btn-sm btn-outline-danger">Detach</button>
+                </form>
+            </div>
+
+            <form method="post"
+                  action="{{ path('panel_products_features_values', {id: product.id, aid: a.attachmentId}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('set-values' ~ a.attachmentId) }}">
+
+                {% for f in a.features %}
+                    <div class="row g-2 align-items-start mb-2">
+                        <div class="col-md-3 pt-1">
+                            <label class="form-label small mb-0">
+                                {{ f.featureLabel }}
+                                {% if f.unitCode %}<span class="text-muted">({{ f.unitCode }})</span>{% endif %}
+                                {% if f.isRequired %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            {% if f.isNotApplicable %}
+                                <span class="text-muted small fst-italic">— marked N/A —</span>
+                            {% elseif f.type in ['A', 'T', 'B'] %}
+                                {% if f.type == 'A' and f.codedValues is not empty %}
+                                    {# Coded A: dropdown of allowed values #}
+                                    <select name="feature_{{ f.featureId }}" class="form-select form-select-sm">
+                                        <option value="">—</option>
+                                        {% for cv in f.codedValues %}
+                                            <option value="{{ cv.id }}" {% if f.value == cv.id %}selected{% endif %}>
+                                                {{ cv.label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                {% elseif f.type == 'A' %}
+                                    <input name="feature_{{ f.featureId }}" value="{{ f.value ?? '' }}"
+                                           class="form-control form-control-sm" maxlength="500">
+                                {% elseif f.type == 'T' %}
+                                    <textarea name="feature_{{ f.featureId }}" class="form-control form-control-sm"
+                                              rows="2" maxlength="500">{{ f.value ?? '' }}</textarea>
+                                {% else %}
+                                    <textarea name="feature_{{ f.featureId }}" class="form-control form-control-sm"
+                                              rows="4">{{ f.value ?? '' }}</textarea>
+                                {% endif %}
+
+                            {% elseif f.type in ['N', 'I'] %}
+                                <input name="feature_{{ f.featureId }}" type="number" step="any"
+                                       value="{{ f.value ?? '' }}" class="form-control form-control-sm">
+
+                            {% elseif f.type == 'L' %}
+                                <select name="feature_{{ f.featureId }}" class="form-select form-select-sm">
+                                    <option value="">—</option>
+                                    <option value="1" {% if f.value is same as(true) %}selected{% endif %}>Yes</option>
+                                    <option value="0" {% if f.value is same as(false) %}selected{% endif %}>No</option>
+                                </select>
+
+                            {% elseif f.type == 'R' %}
+                                <div class="d-flex gap-1">
+                                    <input name="feature_{{ f.featureId }}_min" type="number" step="any"
+                                           value="{{ f.value.min ?? '' }}" class="form-control form-control-sm"
+                                           placeholder="min">
+                                    <input name="feature_{{ f.featureId }}_max" type="number" step="any"
+                                           value="{{ f.value.max ?? '' }}" class="form-control form-control-sm"
+                                           placeholder="max">
+                                </div>
+
+                            {% elseif f.type == 'D' %}
+                                <input name="feature_{{ f.featureId }}" type="date"
+                                       value="{{ f.value ?? '' }}" class="form-control form-control-sm">
+
+                            {% elseif f.type == 'M' %}
+                                <select name="feature_{{ f.featureId }}[]" multiple
+                                        class="form-select form-select-sm" size="4">
+                                    {% for cv in f.codedValues %}
+                                        <option value="{{ cv.id }}"
+                                                {% if cv.id in (f.value ?? []) %}selected{% endif %}>
+                                            {{ cv.label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3 pt-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox"
+                                       name="not_applicable_{{ f.featureId }}" value="1"
+                                       id="na_{{ a.attachmentId }}_{{ f.featureId }}"
+                                       {% if f.isNotApplicable %}checked{% endif %}>
+                                <label class="form-check-label small"
+                                       for="na_{{ a.attachmentId }}_{{ f.featureId }}">
+                                    N/A
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <button class="btn btn-sm btn-primary mt-2" style="background:var(--accent);border:none;">
+                    Save features
+                </button>
+            </form>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<h3 class="h6 mt-3">Attach another class</h3>
+
+{% if availableClasses is empty %}
+    <p class="text-muted small">No active custom classes available. Create one first.</p>
+{% else %}
+    <form method="post" action="{{ path('panel_products_features_attach', {id: product.id}) }}" class="row g-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('attach-class' ~ product.id) }}">
+        <div class="col-md-8">
+            <select name="class_id" class="form-select" required>
+                <option value="">— Choose a custom class —</option>
+                {% for c in availableClasses %}
+                    <option value="{{ c.id }}">
+                        {{ c.name }} ({{ c.code }}) — {{ c.featureCount }} feature(s)
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Attach</button>
+        </div>
+    </form>
+{% endif %}

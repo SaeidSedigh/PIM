@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+{% block title %}Edit {{ product.code }}{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:960px;width:100%;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Edit {{ product.code }}</h1>
+        <a href="{{ path('panel_products_show', {id: product.id}) }}" class="btn btn-outline-secondary">← Back</a>
+    </div>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    {% if product.status in ['PUBLISHED', 'ARCHIVED'] %}
+        <div class="alert alert-warning">Editing a published or archived product will require re-publishing.</div>
+    {% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('edit-product' ~ product.id) }}">
+
+        <h2 class="h6 mt-4">Identity</h2>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Internal code</label>
+                <input value="{{ product.code }}" class="form-control" disabled>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">External product ID</label>
+                <input name="external_product_id" value="{{ product.externalProductId ?? '' }}" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Manufacturer product code</label>
+                <input name="manufacturer_product_code" value="{{ product.manufacturerProductCode ?? '' }}" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">GTIN</label>
+                <input name="product_gtin" value="{{ product.gtin ?? '' }}" class="form-control" maxlength="14" pattern="\d{8}|\d{12,14}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Type</label>
+                <select name="product_type" class="form-select">
+                    {% for t in types %}
+                        <option value="{{ t.value }}" {% if t.value == product.productType %}selected{% endif %}>{{ t.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Kind</label>
+                <select name="product_kind" class="form-select">
+                    {% for k in kinds %}
+                        <option value="{{ k.value }}" {% if k.value == product.productKind %}selected{% endif %}>{{ k.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Manufacturer & brand</h2>
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label class="form-label">Manufacturer</label>
+                <select name="manufacturer_id" class="form-select">
+                    <option value="">— None —</option>
+                    {% for m in manufacturers %}
+                        <option value="{{ m.id }}" {% if m.id == product.manufacturerId %}selected{% endif %}>{{ m.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Brand</label>
+                <select name="brand_id" class="form-select">
+                    <option value="">— None —</option>
+                    {% for b in brands %}
+                        <option value="{{ b.id }}" {% if b.id == product.brandId %}selected{% endif %}>{{ b.name }} ({{ b.manufacturer.name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Physical</h2>
+        <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">Weight</label>
+                <input name="product_weight" value="{{ product.weight ?? '' }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">UoM</label>
+                <input name="product_weight_uom" value="{{ product.weightUom ?? '' }}" class="form-control" maxlength="10"></div>
+            <div class="col-md-3"><label class="form-label">Width</label>
+                <input name="product_width" value="{{ product.width ?? '' }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Height</label>
+                <input name="product_height" value="{{ product.height ?? '' }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Depth</label>
+                <input name="product_depth" value="{{ product.depth ?? '' }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Dimension UoM</label>
+                <input name="product_dimension_uom" value="{{ product.dimensionUom ?? '' }}" class="form-control" maxlength="10"></div>
+            <div class="col-md-3"><label class="form-label">Volume</label>
+                <input name="product_volume" value="{{ product.volume ?? '' }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Volume UoM</label>
+                <input name="product_volume_uom" value="{{ product.volumeUom ?? '' }}" class="form-control" maxlength="10"></div>
+        </div>
+
+        <h2 class="h6 mt-4">Lifecycle</h2>
+        <div class="row g-2">
+            <div class="col-md-4"><label class="form-label">Product start date</label>
+                <input type="date" name="product_start_date" value="{{ product.productStartDate ?? '' }}" class="form-control"></div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_template" value="1" {% if product.isTemplate %}checked{% endif %} id="is_template">
+                    <label class="form-check-label" for="is_template">Is template</label>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Compliance</h2>
+        <div class="d-flex flex-wrap gap-3">
+            {% set flags = {
+                'product_rohs': ['RoHS compliant', product.productRohs],
+                'product_ce_mark': ['CE marked', product.productCeMark],
+                'product_sds': ['SDS available', product.productSds],
+                'product_contains_batteries': ['Contains batteries', product.productContainsBatteries],
+                'product_reach': ['REACH compliant', product.productReach]
+            } %}
+            {% for name, data in flags %}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="{{ name }}" value="1" {% if data[1] %}checked{% endif %} id="{{ name }}">
+                    <label class="form-check-label" for="{{ name }}">{{ data[0] }}</label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Save changes</button>
+            <a href="{{ path('panel_products_show', {id: product.id}) }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

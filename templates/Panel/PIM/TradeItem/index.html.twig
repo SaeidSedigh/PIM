@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+{% block title %}Trade items for {{ product.internalProductCode }}{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">Trade items</h1>
+            <small class="text-muted">Product: <code>{{ product.internalProductCode }}</code> — {{ product.displayTitle }}</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('panel_trade_items_new', {pid: product.id}) }}" class="btn btn-primary" style="background:var(--accent);border:none;">+ New trade item</a>
+            <a href="{{ path('panel_products_show', {id: product.id}) }}" class="btn btn-outline-secondary">← Back to product</a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    {% if items is empty %}
+        <p class="text-muted">No trade items yet. This product has no orderable SKUs.</p>
+    {% else %}
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Title</th>
+                    <th>GTIN</th>
+                    <th>Status</th>
+                    <th>Orderable</th>
+                    <th>Weight</th>
+                    <th>Delivery</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for t in items %}
+                <tr>
+                    <td><code>{{ t.code }}</code></td>
+                    <td>{{ t.title }}</td>
+                    <td><code class="small">{{ t.gtin ?? '—' }}</code></td>
+                    <td><span class="badge {{ t.statusBadgeClass }}">{{ t.statusLabel }}</span></td>
+                    <td>
+                        {% if t.isCurrentlyOrderable %}
+                            <span class="badge bg-success">Orderable</span>
+                        {% elseif t.isOrderable %}
+                            <span class="badge bg-warning text-dark">Not orderable</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ t.weight ? t.weight ~ ' ' ~ (t.weightUom ?? '') : '—' }}</td>
+                    <td><small>{{ t.deliveryTimeDisplay }}</small></td>
+                    <td class="text-end">
+                        <a href="{{ path('panel_trade_items_show', {pid: product.id, id: t.id}) }}" class="btn btn-sm btn-outline-secondary">Open</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

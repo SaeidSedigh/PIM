@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ isNew ? 'New token'|trans : 'Edit token'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('panel_i18n_translations_index') }}">{{ 'Translations'|trans }}</a></li>
+            <li class="breadcrumb-item active">{{ isNew ? 'New'|trans : tokenKey }}</li>
+        </ol>
+    </nav>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <strong>{{ isNew ? 'New token'|trans : tokenKey }}</strong>
+        </div>
+        <form method="post" class="card-body">
+            <div class="mb-3">
+                <label class="form-label">{{ 'Key'|trans }}</label>
+                <input type="text" name="key" class="form-control font-monospace"
+                       value="{{ form.key }}" required
+                       pattern="[A-Za-z0-9_.\-]+"
+                       title="{{ 'Letters, digits, "_", ".", "-" only.'|trans }}">
+                <div class="form-text">{{ 'Used in templates as'|trans }} <code>{{ '{{ "&lt;key&gt;"|trans }}' }}</code>.</div>
+            </div>
+
+            <hr>
+
+            {% for code, meta in languages %}
+                <div class="mb-3">
+                    <label class="form-label d-flex justify-content-between">
+                        <span>{{ meta.flag }} {{ meta.label }} <small class="text-muted">({{ code }}{% if meta.dir == 'rtl' %}, RTL{% endif %})</small></span>
+                    </label>
+                    <textarea name="translations[{{ code }}]"
+                              rows="2"
+                              class="form-control"
+                              dir="{{ meta.dir }}">{{ form.translations[code] ?? '' }}</textarea>
+                </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">{{ 'Text_Save'|trans }}</button>
+                <a href="{{ path('panel_i18n_translations_index') }}" class="btn btn-outline-secondary">{{ 'Text_Cancel'|trans }}</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

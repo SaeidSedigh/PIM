@@ -1,0 +1,27 @@
+/* 
+    * 1. CUSTOM COLOR PALETTE 
+    * Mapping your provided colors to CSS variables for easy use.
+*/
+:root {
+    --bg-app: #F0EEE9;
+    --surface: #FFFFFF;
+    --border-color: #E2E8F0;
+    
+    --text-primary: #0F172A;
+    --text-muted: #475569;
+    
+    --accent: #0F5C63;
+    --accent-hover: #0A454A;
+    
+    --danger: #DC2626;
+}
+body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Helper Classes for custom colors */
+.bg-accent { background-color: var(--accent) !important; color: white; }
+.text-accent { color: var(--accent) !important; }
+.border-accent { border-color: rgba(255,255,255,0.1) !important; }

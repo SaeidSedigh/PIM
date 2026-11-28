@@ -1,0 +1,81 @@
+
+<li class="category-tree-node">
+
+    <div class="category-tree-row">
+
+        {# Category indentation / hierarchy indicator #}
+        <div class="category-tree-content"
+             style="--category-depth: {{ node.category.depth }};">
+
+            {# Category icon #}
+            <span class="category-tree-icon">
+                {% if node.children %}
+                    <i class="bi bi-folder2-open"></i>
+                {% else %}
+                    <i class="bi bi-folder"></i>
+                {% endif %}
+            </span>
+
+
+            {# Category information #}
+            <div class="category-tree-info">
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <span class="category-tree-name {% if node.children %}fw-semibold{% endif %}">
+                        {{ node.category.name }}
+                    </span>
+
+                    {% if not node.category.isActive %}
+                        <span class="badge bg-secondary-subtle text-secondary">
+                            Inactive
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <code class="category-tree-code">
+                    {{ node.category.code }}
+                </code>
+
+            </div>
+
+        </div>
+
+
+        {# Actions #}
+        <div class="category-tree-actions">
+
+            <a href="{{ path('panel_categories_show', {id: node.category.id}) }}"
+               class="btn btn-sm btn-outline-secondary"
+               title="View category"
+               aria-label="View {{ node.category.name }}">
+
+                <i class="bi bi-pencil-square me-1"></i>
+                <span>View</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    {# Children #}
+    {% if node.children %}
+
+        <ul class="category-tree-children list-unstyled">
+
+            {% for child in node.children %}
+
+                {% include 'panel/pim/category/_tree_node.html.twig' with {
+                    node: child
+                } %}
+
+            {% endfor %}
+
+        </ul>
+
+    {% endif %}
+
+</li>

@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+{% block title %}New Trade Item — {{ product.internalProductCode }}{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:960px;width:100%;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">New trade item</h1>
+        <a href="{{ path('panel_trade_items_index', {pid: product.id}) }}" class="btn btn-outline-secondary">← Back</a>
+    </div>
+
+    <p class="text-muted small">Product: <code>{{ product.internalProductCode }}</code> — {{ product.displayTitle }}</p>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-trade-item' ~ product.id) }}">
+
+        <h2 class="h6 mt-4">Identity</h2>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Internal code *</label>
+                <input name="code" value="{{ form.code }}" class="form-control" required maxlength="100" placeholder="e.g. PS5-STD-EU">
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Title</label>
+                <input name="title" value="{{ form.title }}" class="form-control" maxlength="255">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">GTIN</label>
+                <input name="gtin" value="{{ form.gtin }}" class="form-control" maxlength="14">
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Physical</h2>
+        <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">Weight</label><input name="weight" value="{{ form.weight }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">UoM</label><input name="weight_uom" value="{{ form.weight_uom }}" class="form-control" maxlength="10"></div>
+            <div class="col-md-2"><label class="form-label">Width</label><input name="width" value="{{ form.width }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Height</label><input name="height" value="{{ form.height }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Depth</label><input name="depth" value="{{ form.depth }}" class="form-control"></div>
+            <div class="col-md-1"><label class="form-label">UoM</label><input name="dimension_uom" value="{{ form.dimension_uom }}" class="form-control" maxlength="10"></div>
+        </div>
+
+        <h2 class="h6 mt-4">Ordering</h2>
+        <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">Min order qty</label><input name="min_order_qty" value="{{ form.min_order_qty }}" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label">Order multiple</label><input name="order_multiple" value="{{ form.order_multiple }}" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Order UoM</label><input name="order_uom" value="{{ form.order_uom }}" class="form-control" maxlength="20"></div>
+        </div>
+
+        <h2 class="h6 mt-4">Delivery</h2>
+        <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">Min</label><input name="delivery_time_min" type="number" min="0" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label">Max</label><input name="delivery_time_max" type="number" min="0" class="form-control"></div>
+            <div class="col-md-3">
+                <label class="form-label">UoM</label>
+                <select name="delivery_time_uom" class="form-select">
+                    <option value="">—</option>
+                    {% for u in deliveryUoms %}<option value="{{ u.value }}">{{ u.label }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Flags</h2>
+        <div class="d-flex gap-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_orderable" value="1" id="is_orderable" {% if form.is_orderable %}checked{% endif %}>
+                <label class="form-check-label" for="is_orderable">Orderable</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="make_to_stock" value="1" id="make_to_stock" {% if form.make_to_stock %}checked{% endif %}>
+                <label class="form-check-label" for="make_to_stock">Make to stock</label>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Create trade item</button>
+            <a href="{{ path('panel_trade_items_index', {pid: product.id}) }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

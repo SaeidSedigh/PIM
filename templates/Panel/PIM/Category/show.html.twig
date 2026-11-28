@@ -1,0 +1,676 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Categories_Show_PageTitle'|trans({'%name%': detail.category.name}) }}{% endblock %}
+
+{% block body %}
+
+<div class="app-main content-card w-100" style="max-width: 960px;">
+
+    {# =========================================
+       CATEGORY HEADER
+    ========================================= #}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div class="d-flex align-items-center gap-3 min-w-0">
+
+            <div class="category-detail-icon">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+
+            <div class="min-w-0">
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+
+                    <h1 class="h4 mb-0 text-break">
+                        {{ detail.category.name }}
+                    </h1>
+
+                    {% if detail.category.isActive %}
+                        <span class="badge bg-success">{{ 'Brands_StatusActive'|trans }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ 'Brands_StatusInactive'|trans }}</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <code class="category-detail-code">
+                        {{ detail.category.code }}
+                    </code>
+
+                    <span class="text-muted small">
+                        <i class="bi bi-diagram-3 me-1"></i>
+                        {{ 'Categories_Show_DetailsLabel'|trans }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <a href="{{ path('panel_categories_index') }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            {{ 'Categories_Show_Back'|trans }}
+        </a>
+
+    </div>
+
+
+    {# =========================================
+       FLASH MESSAGES
+    ========================================= #}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Categories_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Categories_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+
+    {# =========================================
+       STATISTICS
+    ========================================= #}
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+
+            <div class="category-stat-card h-100">
+
+                <div class="category-stat-icon">
+                    <i class="bi bi-diagram-2"></i>
+                </div>
+
+                <div class="category-stat-label">
+                    {{ 'Categories_Show_StatDepth'|trans }}
+                </div>
+
+                <div class="category-stat-value">
+                    {{ detail.category.depth }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg-3">
+
+            <div class="category-stat-card h-100">
+
+                <div class="category-stat-icon">
+                    <i class="bi bi-folder-plus"></i>
+                </div>
+
+                <div class="category-stat-label">
+                    {{ 'Categories_Show_StatDirectChildren'|trans }}
+                </div>
+
+                <div class="category-stat-value">
+                    {{ detail.childCount }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg-3">
+
+            <div class="category-stat-card h-100">
+
+                <div class="category-stat-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+                <div class="category-stat-label">
+                    {{ 'Categories_Show_StatAllDescendants'|trans }}
+                </div>
+
+                <div class="category-stat-value">
+                    {{ detail.descendantCount }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-lg-3">
+
+            <div class="category-stat-card h-100">
+
+                <div class="category-stat-icon">
+                    <i class="bi bi-translate"></i>
+                </div>
+
+                <div class="category-stat-label">
+                    {{ 'Categories_Show_StatTranslations'|trans }}
+                </div>
+
+                <div class="category-stat-value">
+                    {{ detail.translations|length }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {# =========================================
+       CATEGORY INFORMATION
+    ========================================= #}
+
+    <div class="category-detail-section mb-4">
+
+        <div class="category-section-header">
+
+            <div>
+                <h2 class="h6 fw-semibold mb-1">
+                    <i class="bi bi-info-circle me-2 text-muted"></i>
+                    {{ 'Categories_Show_InfoHeading'|trans }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    {{ 'Categories_Show_InfoSubtitle'|trans }}
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="row g-3">
+
+            <div class="col-12">
+
+                <div class="category-info-item">
+
+                    <span class="category-info-label">
+                        {{ 'Categories_Show_FullPath'|trans }}
+                    </span>
+
+                    <code class="category-path-value">
+                        {{ detail.category.path }}
+                    </code>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <div class="category-info-item">
+
+                    <span class="category-info-label">
+                        {{ 'Categories_Show_CategoryCode'|trans }}
+                    </span>
+
+                    <code>{{ detail.category.code }}</code>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <div class="category-info-item">
+
+                    <span class="category-info-label">
+                        {{ 'Categories_Show_SortOrder'|trans }}
+                    </span>
+
+                    <strong>{{ detail.category.sortOrder }}</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-12">
+
+                <div class="category-info-item">
+
+                    <span class="category-info-label">
+                        {{ 'Categories_Show_CreatedAt'|trans }}
+                    </span>
+
+                    <span class="fw-medium">
+                        <i class="bi bi-calendar3 me-1 text-muted"></i>
+                        {{ detail.category.createdAt }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {# =========================================
+       TRANSLATIONS
+    ========================================= #}
+
+    <div class="category-detail-section mb-4">
+
+        <div class="category-section-header">
+
+            <div>
+                <h2 class="h5 mb-1">
+                    <i class="bi bi-translate me-2 text-muted"></i>
+                    {{ 'Categories_Show_TranslationsHeading'|trans }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    {{ 'Categories_Show_TranslationsSubtitle'|trans }}
+                </p>
+            </div>
+
+            <span class="badge text-bg-light border">
+                {{ 'Categories_Show_LanguagesBadge'|trans({'%count%': detail.translations|length}) }}
+            </span>
+
+        </div>
+
+
+        {% if detail.translations is empty %}
+
+            <div class="text-center py-4">
+
+                <i class="bi bi-globe2 text-muted fs-2"></i>
+
+                <p class="text-muted small mt-2 mb-0">
+                    {{ 'Categories_Show_NoTranslations'|trans }}
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <div class="table-responsive">
+
+                <table class="table align-middle category-translations-table">
+
+                    <thead>
+                        <tr>
+                            <th>{{ 'Categories_Show_ColLanguage'|trans }}</th>
+                            <th>{{ 'Categories_Show_ColName'|trans }}</th>
+                            <th>{{ 'Categories_Show_ColSlug'|trans }}</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for lang, t in detail.translations %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="badge text-bg-light border">
+                                        {{ lang }}
+                                    </span>
+                                </td>
+
+                                <td class="fw-medium">
+                                    {{ t.name }}
+                                </td>
+
+                                <td>
+                                    <code class="category-detail-code">
+                                        {{ t.slug }}
+                                    </code>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    {# =========================================
+       ADD / EDIT TRANSLATION
+    ========================================= #}
+
+    <div class="category-detail-section mb-4">
+
+        <div class="category-section-header">
+
+            <div>
+                <h2 class="h6 fw-semibold mb-1">
+                    <i class="bi bi-pencil-square me-2 text-muted"></i>
+                    {{ 'Categories_Show_EditTranslationHeading'|trans }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    {{ 'Categories_Show_EditTranslationSubtitle'|trans }}
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="post"
+              action="{{ path('panel_categories_rename', {id: detail.category.id}) }}">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('rename-cat' ~ detail.category.id) }}">
+
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-3">
+
+                    <label for="translation-language" class="form-label fw-semibold">
+                        {{ 'Categories_Show_FieldLanguage'|trans }}
+                    </label>
+
+                    <input
+                        id="translation-language"
+                        name="language"
+                        value="en"
+                        class="form-control"
+                        pattern="[a-z]{2}(-[A-Z]{2})?"
+                        placeholder="en"
+                        required
+                    >
+
+                    <div class="form-text">
+                        {{ 'Categories_Show_FieldLanguageHelp'|trans }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-12 col-md-4">
+
+                    <label for="translation-name" class="form-label fw-semibold">
+                        {{ 'Categories_Show_FieldTranslatedName'|trans }}
+                    </label>
+
+                    <input
+                        id="translation-name"
+                        name="name"
+                        value="{{ detail.category.name }}"
+                        class="form-control"
+                        required
+                        maxlength="255"
+                    >
+
+                </div>
+
+
+                <div class="col-12 col-md-5">
+
+                    <label for="translation-slug" class="form-label fw-semibold">
+                        {{ 'Categories_Show_FieldSlug'|trans }}
+                    </label>
+
+                    <input
+                        id="translation-slug"
+                        name="slug"
+                        value="{{ detail.category.slug }}"
+                        class="form-control"
+                        placeholder="{{ 'Categories_Show_FieldSlugPlaceholder'|trans }}"
+                    >
+
+                    <div class="form-text">
+                        {{ 'Categories_Show_FieldSlugHelp'|trans }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-12 d-flex justify-content-end pt-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {{ 'Categories_Show_SaveTranslation'|trans }}
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    {# =========================================
+       MOVE CATEGORY
+    ========================================= #}
+
+    <div class="category-detail-section mb-4">
+
+        <div class="category-section-header">
+
+            <div>
+                <h2 class="h5 mb-1">
+                    <i class="bi bi-arrows-move me-2 text-muted"></i>
+                    {{ 'Categories_Show_MoveHeading'|trans }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    {{ 'Categories_Show_MoveSubtitle'|trans }}
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="post"
+              action="{{ path('panel_categories_move', {id: detail.category.id}) }}">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('move-cat' ~ detail.category.id) }}">
+
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-7">
+
+                    <label for="new-parent" class="form-label fw-semibold">
+                        {{ 'Categories_Show_NewParent'|trans }}
+                    </label>
+
+                    <select id="new-parent" name="new_parent_id" class="form-select">
+
+                        <option value="">{{ 'Categories_Show_MakeRoot'|trans }}</option>
+
+                        {% for c in allCategories %}
+
+                            {% if c.id != detail.category.id %}
+
+                                <option value="{{ c.id }}">
+                                    {{ c.path }} {{ c.name }}
+                                </option>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-12 col-md-2">
+
+                    <label for="new-sort-order" class="form-label fw-semibold">
+                        {{ 'Categories_Show_SortOrder'|trans }}
+                    </label>
+
+                    <input
+                        id="new-sort-order"
+                        name="new_sort_order"
+                        type="number"
+                        value="{{ detail.category.sortOrder }}"
+                        class="form-control"
+                    >
+
+                </div>
+
+
+                <div class="col-12 col-md-3">
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-arrow-left-right me-1"></i>
+                        {{ 'Categories_Show_MoveButton'|trans }}
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="form-text mt-2">
+                {{ 'Categories_Show_MoveHelp'|trans }}
+            </div>
+
+        </form>
+
+    </div>
+
+
+    {# =========================================
+       STATUS & DANGEROUS ACTIONS
+    ========================================= #}
+
+    <div class="category-danger-zone">
+
+        <div class="category-section-header">
+
+            <div>
+                <h2 class="h6 fw-semibold mb-1">
+                    <i class="bi bi-gear me-2 text-muted"></i>
+                    {{ 'Categories_Show_ManageHeading'|trans }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                    {{ 'Categories_Show_ManageSubtitle'|trans }}
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+
+                <div class="fw-semibold">
+                    {{ 'Categories_Show_StatusLabel'|trans }}
+                </div>
+
+                <div class="text-muted small">
+                    {% if detail.category.isActive %}
+                        {{ 'Categories_Show_StatusActiveText'|trans }}
+                    {% else %}
+                        {{ 'Categories_Show_StatusInactiveText'|trans }}
+                    {% endif %}
+                </div>
+
+            </div>
+
+
+            <form method="post"
+                  action="{{ path('panel_categories_toggle', {id: detail.category.id}) }}">
+
+                <input type="hidden"
+                       name="_token"
+                       value="{{ csrf_token('toggle-cat' ~ detail.category.id) }}">
+
+                <input type="hidden"
+                       name="activate"
+                       value="{{ detail.category.isActive ? '0' : '1' }}">
+
+                <button type="submit"
+                        class="btn btn-outline-{{ detail.category.isActive ? 'warning' : 'success' }}">
+
+                    {% if detail.category.isActive %}
+                        <i class="bi bi-pause-circle me-1"></i>
+                        {{ 'Categories_Show_Deactivate'|trans }}
+                    {% else %}
+                        <i class="bi bi-play-circle me-1"></i>
+                        {{ 'Categories_Show_Activate'|trans }}
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        {% if detail.childCount == 0 %}
+
+            <hr class="my-3">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+
+                    <div class="fw-semibold text-danger">
+                        {{ 'Categories_Show_DeleteLabel'|trans }}
+                    </div>
+
+                    <div class="text-muted small">
+                        {{ 'Categories_Show_DeleteText'|trans }}
+                    </div>
+
+                </div>
+
+
+                <form method="post"
+                      action="{{ path('panel_categories_delete', {id: detail.category.id}) }}"
+                      onsubmit="return confirm('{{ 'Categories_Show_DeleteConfirm'|trans|e('js') }}');">
+
+                    <input type="hidden"
+                           name="_token"
+                           value="{{ csrf_token('delete-cat' ~ detail.category.id) }}">
+
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>
+                        {{ 'Categories_Show_DeleteButton'|trans }}
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

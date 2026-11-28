@@ -1,0 +1,75 @@
+{% extends '/base.html.twig' %}
+
+{% block title %}{{ 'ApiTokens_Title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">{{ 'ApiTokens_Title'|trans }}</h1>
+        <a href="{{ path('panel_api_tokens_new') }}" class="btn btn-primary" style="background:var(--accent);border:none;">
+            {{ 'ApiTokens_NewToken'|trans }}
+        </a>
+    </div>
+
+    <p class="text-muted small">
+        {{ 'ApiTokens_Intro'|trans }}
+    </p>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    {% if tokens is empty %}
+        <p class="text-muted">{{ 'ApiTokens_Empty'|trans }}</p>
+    {% else %}
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>{{ 'ApiTokens_ColName'|trans }}</th>
+                    <th>{{ 'ApiTokens_ColUser'|trans }}</th>
+                    <th>{{ 'ApiTokens_ColState'|trans }}</th>
+                    <th>{{ 'ApiTokens_ColCreated'|trans }}</th>
+                    <th>{{ 'ApiTokens_ColExpires'|trans }}</th>
+                    <th>{{ 'ApiTokens_ColLastUsed'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for t in tokens %}
+                <tr>
+                    <td><strong>{{ t.name }}</strong><br><code class="small text-muted">{{ t.jti }}</code></td>
+                    <td>{{ t.userIdentifier }}</td>
+                    <td>
+                        {# Translate the state; fall back to the raw label if the token is missing from the bank. #}
+                        {% set stateKey = {
+                            'active':  'ApiTokens_StateActive',
+                            'revoked': 'ApiTokens_StateRevoked',
+                            'expired': 'ApiTokens_StateExpired',
+                        }[t.state] ?? null %}
+                        <span class="badge {{ t.stateBadgeClass }}">
+                            {{ stateKey ? stateKey|trans : t.stateLabel }}
+                        </span>
+                    </td>
+                    <td><small>{{ t.createdAt|date('Y-m-d') }}</small></td>
+                    <td><small>{{ t.expiresAt|date('Y-m-d') }}</small></td>
+                    <td><small>{{ t.lastUsedAt ? t.lastUsedAt|date('Y-m-d H:i') : '—' }}</small></td>
+                    <td class="text-end">
+                        {% if t.state == 'active' %}
+                            <form method="post"
+                                  action="{{ path('panel_api_tokens_revoke', {id: t.id}) }}"
+                                  class="d-inline"
+                                  data-confirm="{{ 'ApiTokens_RevokeConfirm'|trans|e('html_attr') }}"
+                                  onsubmit="return confirm(this.dataset.confirm);">
+                                <input type="hidden" name="_token" value="{{ csrf_token('revoke-api-token' ~ t.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">{{ 'ApiTokens_Revoke'|trans }}</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}New Category{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:520px;width:100%;">
+    <h1 class="h4 mb-3">New category</h1>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-category') }}">
+        <div class="mb-3">
+            <label class="form-label">Code</label>
+            <input name="code" value="{{ code }}" class="form-control" required maxlength="100" placeholder="e.g. ELECTRONICS">
+            <div class="form-text">Uppercase letters, digits, dash, underscore.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input name="name" value="{{ name }}" class="form-control" required maxlength="255">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Parent (optional)</label>
+            <select name="parent_id" class="form-select">
+                <option value="">— Root category —</option>
+                {% for c in allCategories %}
+                    <option value="{{ c.id }}" {% if c.id == parentId %}selected{% endif %}>
+                        {{ c.path }} {{ c.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary" style="background:var(--accent);border:none;">Create</button>
+        <a href="{{ path('panel_categories_index') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

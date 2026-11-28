@@ -1,0 +1,21 @@
+<h3 class="h6 mt-3">Upload files</h3>
+<form method="post"
+      action="{{ path('panel_products_asset_upload', {id: product.id}) }}"
+      enctype="multipart/form-data">
+    <input type="hidden" name="_token" value="{{ csrf_token('asset-upload' ~ product.id) }}">
+    <div class="row g-2">
+        <div class="col-md-8">
+            <input type="file" name="files[]" class="form-control" multiple
+                   accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm">
+            <div class="form-text">
+                Covers, screenshots, or promo videos. Max 50 MB each.
+                First image you upload becomes the primary automatically.
+            </div>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-primary w-100" style="background:var(--accent);border:none;">
+                Upload
+            </button>
+        </div>
+    </div>
+</form>

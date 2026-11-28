@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+{% block title %}New Product{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:960px;width:100%;">
+    <h1 class="h4 mb-3">New product</h1>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-product') }}">
+
+        <h2 class="h6 mt-4">Identity</h2>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Internal code *</label>
+                <input name="code" value="{{ form.code }}" class="form-control" required maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">External product ID</label>
+                <input name="external_product_id" value="{{ form.externalProductId }}" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Manufacturer product code</label>
+                <input name="manufacturer_product_code" value="{{ form.manufacturerProductCode }}" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">GTIN</label>
+                <input name="product_gtin" value="{{ form.gtin }}" class="form-control" maxlength="14" pattern="\d{8}|\d{12,14}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Type *</label>
+                <select name="product_type" class="form-select">
+                    {% for t in types %}
+                        <option value="{{ t.value }}" {% if t == form.productType %}selected{% endif %}>{{ t.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Kind *</label>
+                <select name="product_kind" class="form-select">
+                    {% for k in kinds %}
+                        <option value="{{ k.value }}" {% if k == form.productKind %}selected{% endif %}>{{ k.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Manufacturer & brand</h2>
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label class="form-label">Manufacturer</label>
+                <select name="manufacturer_id" class="form-select">
+                    <option value="">— None —</option>
+                    {% for m in manufacturers %}
+                        <option value="{{ m.id }}" {% if m.id == form.manufacturerId %}selected{% endif %}>{{ m.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Brand</label>
+                <select name="brand_id" class="form-select">
+                    <option value="">— None —</option>
+                    {% for b in brands %}
+                        <option value="{{ b.id }}" {% if b.id == form.brandId %}selected{% endif %}>{{ b.name }} ({{ b.manufacturer.name }})</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Brand must belong to the selected manufacturer.</div>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Physical</h2>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label">Weight</label>
+                <input name="product_weight" value="{{ form.weight }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">UoM</label>
+                <input name="product_weight_uom" value="{{ form.weightUom }}" class="form-control" maxlength="10">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Width</label>
+                <input name="product_width" value="{{ form.width }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Height</label>
+                <input name="product_height" value="{{ form.height }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Depth</label>
+                <input name="product_depth" value="{{ form.depth }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Dimension UoM</label>
+                <input name="product_dimension_uom" value="{{ form.dimensionUom }}" class="form-control" maxlength="10">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Volume</label>
+                <input name="product_volume" value="{{ form.volume }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Volume UoM</label>
+                <input name="product_volume_uom" value="{{ form.volumeUom }}" class="form-control" maxlength="10">
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">Lifecycle</h2>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Product start date</label>
+                <input type="date" name="product_start_date" value="{{ form.productStartDate ? form.productStartDate|date('Y-m-d') : '' }}" class="form-control">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_template" value="1" {% if form.isTemplate %}checked{% endif %} id="is_template">
+                    <label class="form-check-label" for="is_template">Is template</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Create product</button>
+            <a href="{{ path('panel_products_index') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

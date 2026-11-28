@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'CustomClasses_New_PageTitle'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:520px;width:100%;">
+    <h1 class="h4 mb-3">{{ 'CustomClasses_New_Heading'|trans }}</h1>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-custom-class') }}">
+        <div class="mb-3">
+            <label class="form-label">{{ 'CustomClasses_New_FieldCode'|trans }}</label>
+            <input name="code" value="{{ code }}" class="form-control" required maxlength="100"
+                   placeholder="{{ 'CustomClasses_New_FieldCodePlaceholder'|trans }}">
+            <div class="form-text">{{ 'CustomClasses_New_FieldCodeHelp'|trans }}</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">{{ 'CustomClasses_New_FieldName'|trans }}</label>
+            <input name="name" value="{{ name }}" class="form-control" required maxlength="255">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">{{ 'CustomClasses_New_FieldDescription'|trans }}</label>
+            <textarea name="description" class="form-control" rows="2">{{ description }}</textarea>
+        </div>
+        <button class="btn btn-primary" style="background:var(--accent);border:none;">{{ 'CustomClasses_New_Submit'|trans }}</button>
+        <a href="{{ path('panel_custom_classes_index') }}" class="btn btn-outline-secondary">{{ 'CustomClasses_New_Cancel'|trans }}</a>
+    </form>
+</div>
+{% endblock %}

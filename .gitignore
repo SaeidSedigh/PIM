@@ -1,0 +1,66 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+.phpunit.result.cache
+###< phpunit/phpunit ###
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+###> doctrine/doctrine-bundle ###
+# JWT keys — NEVER commit. Regenerate per environment.
+/config/jwt/*.pem
+/config/jwt/*.p12
+/config/jwt/*.p8
+###< doctrine/doctrine-bundle ###
+
+###> PIM project-specific ###
+# Uploaded media (grows without bound)
+/var/storage/
+
+# Generated API tokens
+/api-token.txt
+.api-token
+/api-token*.txt
+
+# SQLite databases (god_user, etc.)
+*.db
+*.sqlite
+*.sqlite3
+
+# Local env overrides
+.env.local
+.env.*.local
+###< PIM project-specific ###
+
+###> IDE ###
+/.idea/
+/.vscode/
+/.fleet/
+*.iml
+###< IDE ###
+
+###> OS ###
+.DS_Store
+Thumbs.db
+desktop.ini
+###< OS ###
+
+###> editor / scratch ###
+*.bak
+*.swp
+*.swo
+*~
+###< editor / scratch ###

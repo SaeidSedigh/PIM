@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>System God — Sign In</title>
+    <link rel="stylesheet" href="{{ asset('assets/css/loginPage/godlogin.css') }}">
+</head>
+<body>
+    <div class="login-card">
+        <div class="crown" aria-hidden="true">♛</div>
+        <h1>System God</h1>
+        <p class="subtitle">Supreme Access</p>
+
+        {% if error %}
+            <div class="error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ path('god_login') }}" autocomplete="on">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="_username"
+                       value="{{ last_username }}" required autofocus
+                       autocomplete="username">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="_password"
+                       required autocomplete="current-password">
+            </div>
+
+            <button type="submit">Enter the Throne</button>
+        </form>
+    </div>
+</body>
+</html>

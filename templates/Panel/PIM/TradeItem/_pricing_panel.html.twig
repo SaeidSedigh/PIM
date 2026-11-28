@@ -1,0 +1,129 @@
+<h2 class="h6 mt-4">Pricing</h2>
+
+{% if priceLists is empty %}
+    <div class="alert alert-warning small">
+        No active price lists yet. Create one at <a href="{{ path('panel_price_lists_new') }}">/system/panel/price-lists/new</a> before adding prices.
+    </div>
+{% else %}
+    {% if prices is empty %}
+        <p class="text-muted small">No prices set for this trade item.</p>
+    {% else %}
+        <table class="table table-sm align-middle">
+            <thead><tr>
+                <th>Price list</th><th>Currency</th><th>Net</th><th>Gross</th><th>Status</th><th>Period</th><th></th>
+            </tr></thead>
+            <tbody>
+            {% for p in prices %}
+                <tr>
+                    <td>
+                        <strong>{{ p.priceListName }}</strong>
+                        <code class="small text-muted">{{ p.priceListCode }}</code>
+                        {% if p.priceListIsDefault %}<span class="badge bg-primary ms-1">Default</span>{% endif %}
+                    </td>
+                    <td>{{ p.currency }}</td>
+                    <td>{{ p.priceOnRequest ? '—' : (p.netPrice ? p.netPrice ~ ' ' ~ p.currency : '—') }}</td>
+                    <td>{{ p.priceOnRequest ? '—' : (p.grossPrice ? p.grossPrice ~ ' ' ~ p.currency : '—') }}</td>
+                    <td>
+                        {% if p.priceOnRequest %}<span class="badge bg-info text-dark">On request</span>{% endif %}
+                        {% if p.isCurrentlyActive %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Scheduled</span>{% endif %}
+                    </td>
+                    <td><small>
+                        {% if p.startDate or p.endDate %}
+                            {{ p.startDate ?? '—' }} → {{ p.endDate ?? '—' }}
+                        {% else %}—{% endif %}
+                    </small></td>
+                    <td class="text-end">
+                        <form method="post" action="{{ path('panel_trade_item_price_delete', {pid: detail.productId, tid: detail.id, priceId: p.id}) }}"
+                              onsubmit="return confirm('Delete this price?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-price' ~ p.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h3 class="h6 mt-3">Add / update price</h3>
+    <form method="post" action="{{ path('panel_trade_item_price_upsert', {pid: detail.productId, tid: detail.id}) }}" class="row g-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('upsert-price' ~ detail.id) }}">
+        <div class="col-md-4">
+            <label class="form-label small">Price list *</label>
+            <select name="price_list_id" class="form-select form-select-sm" required>
+                <option value="">—</option>
+                {% for pl in priceLists %}
+                    <option value="{{ pl.id }}">{{ pl.name }} ({{ pl.currency }}{% if pl.isDefault %} — default{% endif %})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2"><label class="form-label small">Net</label><input name="net_price" type="number" step="0.0001" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small">Gross</label><input name="gross_price" type="number" step="0.0001" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="form-label small">Suggested</label><input name="suggested_price" type="number" step="0.0001" class="form-control form-control-sm"></div>
+        <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="price_on_request" value="1" id="por_{{ detail.id }}">
+                <label class="form-check-label small" for="por_{{ detail.id }}">On request</label>
+            </div>
+        </div>
+        <div class="col-md-3"><label class="form-label small">Start date</label><input name="start_date" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><label class="form-label small">End date</label><input name="end_date" type="date" class="form-control form-control-sm"></div>
+        <div class="col-md-4"><label class="form-label small">External price ID</label><input name="external_price_id" class="form-control form-control-sm"></div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-sm btn-primary w-100" style="background:var(--accent);border:none;">Save</button>
+        </div>
+    </form>
+{% endif %}
+
+<h2 class="h6 mt-4">VAT rates</h2>
+
+{% if vats is empty %}
+    <p class="text-muted small">No VAT rates set for this trade item.</p>
+{% else %}
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Country</th><th>VAT code</th><th>Rate</th><th>Type</th><th></th></tr></thead>
+        <tbody>
+        {% for v in vats %}
+            <tr>
+                <td><strong>{{ v.countryCode }}</strong></td>
+                <td><code class="small">{{ v.vatCode }}</code></td>
+                <td>{{ v.vatRate }}%</td>
+                <td><span class="badge {{ v.vatTypeBadgeClass }}">{{ v.vatTypeLabel }}</span></td>
+                <td class="text-end">
+                    <form method="post" action="{{ path('panel_trade_item_vat_delete', {pid: detail.productId, tid: detail.id, country: v.countryCode}) }}"
+                          onsubmit="return confirm('Delete this VAT rate?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-vat' ~ detail.id ~ v.countryCode) }}">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+<h3 class="h6 mt-3">Add / update VAT rate</h3>
+<form method="post" action="{{ path('panel_trade_item_vat_upsert', {pid: detail.productId, tid: detail.id}) }}" class="row g-2">
+    <input type="hidden" name="_token" value="{{ csrf_token('upsert-vat' ~ detail.id) }}">
+    <div class="col-md-2">
+        <label class="form-label small">Country *</label>
+        <input name="country_code" class="form-control form-control-sm" required maxlength="2" placeholder="FR">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small">VAT code *</label>
+        <input name="vat_code" class="form-control form-control-sm" required maxlength="20" value="STANDARD">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Rate % *</label>
+        <input name="vat_rate" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small">Type</label>
+        <select name="vat_type" class="form-select form-select-sm">
+            {% for vt in vatTypes %}<option value="{{ vt.value }}">{{ vt.label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-sm btn-primary w-100" style="background:var(--accent);border:none;">Save</button>
+    </div>
+</form>

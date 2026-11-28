@@ -1,0 +1,209 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'CustomClasses_Title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+
+    {# Page header #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="custom-class-page-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </span>
+                <h1 class="h4 mb-0">{{ 'CustomClasses_Heading'|trans }}</h1>
+            </div>
+            <p class="text-muted small mb-0">
+                {{ 'CustomClasses_Subtitle'|trans }}
+            </p>
+        </div>
+
+        <a href="{{ path('panel_custom_classes_new') }}"
+           class="btn btn-primary custom-class-create-btn">
+            <i class="bi bi-plus-lg me-1"></i>
+            {{ 'CustomClasses_New'|trans }}
+        </a>
+    </div>
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'CustomClasses_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'CustomClasses_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {# Toolbar / filters #}
+    <div class="custom-class-toolbar">
+        <div>
+            <div class="fw-semibold">{{ 'CustomClasses_ToolbarHeading'|trans }}</div>
+            <div class="small text-muted">
+                {{ 'CustomClasses_ToolbarSubtitle'|trans }}
+            </div>
+        </div>
+
+        <form method="get" class="custom-class-filter-form">
+            <label class="custom-class-filter">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="include_deprecated"
+                    value="1"
+                    id="include_deprecated"
+                    {% if includeDeprecated %}checked{% endif %}
+                    onchange="this.form.submit()"
+                >
+                <span>
+                    <span class="d-block fw-semibold">{{ 'CustomClasses_ShowDeprecated'|trans }}</span>
+                    <span class="d-block small text-muted">{{ 'CustomClasses_ShowDeprecatedHelp'|trans }}</span>
+                </span>
+            </label>
+        </form>
+    </div>
+
+    {% if items is empty %}
+
+        {# Empty state #}
+        <div class="custom-class-empty-state">
+            <div class="custom-class-empty-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+            <h2 class="h5 mb-2">
+                {% if includeDeprecated %}
+                    {{ 'CustomClasses_EmptyTitleFiltered'|trans }}
+                {% else %}
+                    {{ 'CustomClasses_EmptyTitleDefault'|trans }}
+                {% endif %}
+            </h2>
+
+            <p class="text-muted mb-4">
+                {% if includeDeprecated %}
+                    {{ 'CustomClasses_EmptyTextFiltered'|trans }}
+                {% else %}
+                    {{ 'CustomClasses_EmptyTextDefault'|trans }}
+                {% endif %}
+            </p>
+
+            <a href="{{ path('panel_custom_classes_new') }}"
+               class="btn btn-primary custom-class-create-btn">
+                <i class="bi bi-plus-lg me-1"></i>
+                {{ 'CustomClasses_CreateFirst'|trans }}
+            </a>
+        </div>
+
+    {% else %}
+
+        {# Result count #}
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div>
+                <span class="fw-semibold">{{ 'CustomClasses_YourClasses'|trans }}</span>
+                <span class="badge custom-class-count-badge ms-1">{{ items|length }}</span>
+            </div>
+
+            <span class="small text-muted">
+                <i class="bi bi-collection me-1"></i>
+                {{ includeDeprecated ? 'CustomClasses_IncludingDeprecated'|trans : 'CustomClasses_ActiveDefinitions'|trans }}
+            </span>
+        </div>
+
+        {# Classes table #}
+        <div class="table-responsive custom-class-table-wrapper">
+            <table class="table align-middle custom-class-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'CustomClasses_ColClass'|trans }}</th>
+                        <th class="text-end">{{ 'CustomClasses_ColFeatures'|trans }}</th>
+                        <th class="text-end">{{ 'CustomClasses_ColProducts'|trans }}</th>
+                        <th>{{ 'CustomClasses_ColStatus'|trans }}</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for c in items %}
+                        <tr class="{% if c.isDeprecated %}custom-class-row-deprecated{% endif %}">
+
+                            {# Identity #}
+                            <td class="custom-class-identity-cell">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="custom-class-row-icon {% if c.isDeprecated %}custom-class-row-icon-deprecated{% endif %}">
+                                        <i class="bi bi-boxes"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold custom-class-name">
+                                            {{ c.name }}
+                                        </div>
+
+                                        <code class="custom-class-code">
+                                            {{ c.code }}
+                                        </code>
+
+                                        {% if c.description %}
+                                            <div class="custom-class-description text-muted">
+                                                {{ c.description }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            {# Feature count #}
+                            <td class="text-end">
+                                <span class="custom-class-metric">
+                                    <i class="bi bi-list-check"></i>
+                                    {{ c.featureCount }}
+                                </span>
+                            </td>
+
+                            {# Product count #}
+                            <td class="text-end">
+                                <span class="custom-class-metric">
+                                    <i class="bi bi-box-seam"></i>
+                                    {{ c.attachmentCount }}
+                                </span>
+                            </td>
+
+                            {# Status #}
+                            <td>
+                                {% if c.isDeprecated %}
+                                    <span class="custom-class-status custom-class-status-deprecated">
+                                        <span class="custom-class-status-dot"></span>
+                                        {{ 'CustomClasses_StatusDeprecated'|trans }}
+                                    </span>
+                                {% else %}
+                                    <span class="custom-class-status custom-class-status-active">
+                                        <span class="custom-class-status-dot"></span>
+                                        {{ 'CustomClasses_StatusActive'|trans }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            {# Action #}
+                            <td class="text-end">
+                                <a href="{{ path('panel_custom_classes_show', {id: c.id}) }}"
+                                   class="btn btn-sm btn-outline-secondary custom-class-open-btn">
+                                    {{ 'CustomClasses_Open'|trans }}
+                                    <i class="bi bi-arrow-up-right ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}

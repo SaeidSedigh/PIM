@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Security\Application\Command\User;
+
+final readonly class CreateHeadUserCommand
+{
+    public function __construct(
+        public string $username,
+        public string $plainPassword,
+    ) {}
+}

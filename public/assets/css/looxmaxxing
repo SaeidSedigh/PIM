@@ -1,0 +1,10 @@
+########## BACKGROUND OF main element
+<select onchange="document.querySelector('#mainMainContainer').className='app-content pattern-'+this.value">
+                    <option value="dots">1 · Dots</option>
+                    <option value="grid">2 · Grid</option>
+                    <option value="blueprint">3 · Blueprint</option>
+                    <option value="diagonal">4 · Diagonal</option>
+                    <option value="crosshatch">5 · Crosshatch</option>
+                    <option value="isometric">6 · Isometric</option>
+                    <option value="glow-grid">7 · Glow grid</option>
+                </select>

@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+{% block title %}Import Products{% endblock %}
+
+{% block body %}
+<div class="content-card w-100" style="max-width:840px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Import products from CSV</h1>
+        <a href="{{ path('panel_products_index') }}" class="btn btn-outline-secondary">← Back</a>
+    </div>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+
+    <div class="alert alert-info">
+        <strong>CSV format (header row required):</strong>
+        <code>Code, Title (EN), Slug (EN), Manufacturer, Brand, GTIN, Type, Kind, Weight, Weight UoM, Width, Height, Depth, Dimension UoM</code>
+        <br>
+        <small>Only <code>Code</code> is required. Manufacturer and Brand must already exist in your workstation (case-insensitive match on name). Slug is auto-generated when empty.</small>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_token" value="{{ csrf_token('import-products') }}">
+        <div class="mb-3">
+            <label class="form-label">CSV file</label>
+            <input type="file" name="csv_file" class="form-control" accept=".csv,text/csv" required>
+        </div>
+        <button class="btn btn-primary" style="background:var(--accent);border:none;">Upload & import</button>
+    </form>
+
+    {% if report %}
+        <hr>
+        <h2 class="h5">Import report</h2>
+        <p>
+            <span class="badge bg-success">{{ report.imported }} imported</span>
+            <span class="badge bg-warning text-dark">{{ report.skipped }} skipped</span>
+        </p>
+
+        {% if report.failures is not empty %}
+            <table class="table table-sm">
+                <thead><tr><th>Row</th><th>Code</th><th>Error</th></tr></thead>
+                <tbody>
+                {% for f in report.failures %}
+                    <tr>
+                        <td>{{ f.row }}</td>
+                        <td><code>{{ f.code ?: '—' }}</code></td>
+                        <td class="text-danger">{{ f.error }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

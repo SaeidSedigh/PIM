@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+{% block title %}Sync DLQ{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Sync dead-letter queue</h1>
+        <span class="text-muted small">{{ open|length }} open entr{{ open|length == 1 ? 'y' : 'ies' }}</span>
+    </div>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    <h2 class="h6">Open failures</h2>
+    {% if open is empty %}
+        <p class="text-muted small">No open failures. Everything is synced. 🎉</p>
+    {% else %}
+        <table class="table table-sm align-middle">
+            <thead><tr>
+                <th>Product</th><th>Channel</th><th>Error</th><th class="text-end">Retries</th><th>First failed</th><th></th>
+            </tr></thead>
+            <tbody>
+            {% for e in open %}
+                <tr>
+                    <td><code>{{ e.product.internalProductCode }}</code></td>
+                    <td><span class="badge bg-secondary">{{ e.channel.code }}</span></td>
+                    <td><small class="text-danger">{{ e.errorMessage|slice(0, 120) }}{% if e.errorMessage|length > 120 %}…{% endif %}</small></td>
+                    <td class="text-end">{{ e.retryCount }}</td>
+                    <td><small>{{ e.firstFailedAt|date('Y-m-d H:i') }}</small></td>
+                    <td class="text-end">
+                        <a href="{{ path('panel_sync_dlq_show', {id: e.id}) }}" class="btn btn-sm btn-outline-secondary">Details</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2 class="h6 mt-4">Recent (resolved and open)</h2>
+    {% if recent is empty %}
+        <p class="text-muted small">No DLQ history.</p>
+    {% else %}
+        <table class="table table-sm align-middle">
+            <thead><tr>
+                <th>Product</th><th>Channel</th><th>Status</th><th>Retries</th><th>First failed</th><th></th>
+            </tr></thead>
+            <tbody>
+            {% for e in recent %}
+                <tr class="{{ e.isResolved ? 'table-light' : '' }}">
+                    <td><code>{{ e.product.internalProductCode }}</code></td>
+                    <td><span class="badge bg-secondary">{{ e.channel.code }}</span></td>
+                    <td>
+                        {% if e.isResolved %}
+                            <span class="badge bg-success">Resolved</span>
+                            {% if e.resolvedBy %}<small class="text-muted">by {{ e.resolvedBy.userIdentifier }}</small>{% endif %}
+                        {% else %}
+                            <span class="badge bg-danger">Open</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ e.retryCount }}</td>
+                    <td><small>{{ e.firstFailedAt|date('Y-m-d H:i') }}</small></td>
+                    <td class="text-end">
+                        <a href="{{ path('panel_sync_dlq_show', {id: e.id}) }}" class="btn btn-sm btn-outline-secondary">Open</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    app.i18n.bank_file:      '%kernel.project_dir%/config/translations/messages.langbank'
+    app.i18n.languages_file: '%kernel.project_dir%/config/translations/languages.json'
+services:
+    App\PIM\Application\Service\AdvancedSearch\ProductSearchFilterParser: ~
+    # ApiToken
+    App\PIM\Domain\Repository\I_ApiTokenRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\ApiToken\DoctrineApiTokenRepository'
+    # AUDIT
+    App\PIM\Domain\Repository\I_AuditLogRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Audit\DoctrineAuditLogRepository'
+    # ETIM  
+    App\PIM\Domain\Repository\I_EtimClassRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Etim\DoctrineEtimClassRepository'
+    App\PIM\Domain\Repository\I_EtimFeatureRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Etim\DoctrineEtimFeatureRepository'
+    # SYNC
+    App\PIM\Domain\Repository\I_SyncDlqRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Sync\DoctrineSyncDlqRepository'
+    # CHANNEL
+    App\PIM\Domain\Repository\I_ChannelRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Channel\DoctrineChannelRepository'
+    App\PIM\Domain\Repository\I_ProductChannelStateRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Channel\DoctrineProductChannelStateRepository'
+    
+    # CUSTOM-CLASSES
+    App\PIM\Domain\Repository\I_CustomClassRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomClassRepository'
+    App\PIM\Domain\Repository\I_CustomFeatureRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomFeatureRepository'
+    App\PIM\Domain\Repository\I_CustomFeatureTranslationRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomFeatureTranslationRepository'
+    App\PIM\Domain\Repository\I_CustomValueRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomValueRepository'
+    App\PIM\Domain\Repository\I_CustomValueTranslationRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomValueTranslationRepository'
+    App\PIM\Domain\Repository\I_CustomClassAttachmentRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomClassAttachmentRepository'
+    App\PIM\Domain\Repository\I_CustomFeatureValueRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\CustomClass\DoctrineCustomFeatureValueRepository'
+    #TRADE ITEMS
+    App\PIM\Domain\Repository\I_TradeItemRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\TradeItem\DoctrineTradeItemRepository'
+    App\PIM\Domain\Repository\I_TradeItemTranslationRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\TradeItem\DoctrineTradeItemTranslationRepository'
+    #PRICES
+    App\PIM\Domain\Repository\I_PriceListRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Pricing\DoctrinePriceListRepository'
+    App\PIM\Domain\Repository\I_TradeItemPriceRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Pricing\DoctrineTradeItemPriceRepository'
+    App\PIM\Domain\Repository\I_TradeItemVatRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Pricing\DoctrineTradeItemVatRepository'
+    #WORKSTATION AUTH
+    App\Domain\User\Repository\I_UserRepository: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'
+    App\Domain\Workstation\Repository\I_WorkstationRepository: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineWorkstationRepository'
+    #PRODUCT METADATA
+    App\PIM\Domain\Repository\I_ManufacturerRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Manufacturer\DoctrineManufacturerRepository'
+    App\PIM\Domain\Repository\I_BrandRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Brand\DoctrineBrandRepository'
+    #PRODUCT
+    App\PIM\Domain\Repository\I_ProductRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Product\DoctrineProductRepository'
+    App\PIM\Domain\Repository\I_ProductStatusHistoryRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Product\DoctrineProductStatusHistoryRepository'
+    App\PIM\Domain\Repository\I_CategoryRepository: '@App\PIM\Infrastructure\Persistence\Doctrine\Repository\Category\DoctrineCategoryRepository'
+    App\DAM\Domain\Repository\I_AssetRepository: '@App\DAM\Infrastructure\Persistence\Doctrine\Repository\DoctrineAssetRepository'
+    # config/services.yaml
+    
+    App\Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository:
+        tags: ['doctrine.repository_service']
+
+    App\Security\Infrastructure\Voter\GodVoter:
+        tags: ['security.voter']
+    App\Infrastructure\Security\Voter\WorkstationUserVoter:
+        tags: ['security.voter']
+    #channel pass
+    App\PIM\Application\Service\Channel\Adapter\StubChannelAdapter:
+        tags: ['pim.channel_adapter']
+    App\Infrastructure\Panel\Twig\Base64UrlExtension:
+        tags: ['twig.extension']
+    #App menus:
+    App\Application\Panel\Menu\PanelMenuRegistry:
+        arguments:
+            $providers: !tagged_iterator panel.menu_provider
+    #app notifications:
+    App\Application\Panel\Notification\NotificationRegistry:
+        arguments:
+            $providers: !tagged_iterator panel.notification_provider
+
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        public: false
+        bind:
+            string $storageRoot: '%kernel.project_dir%/var/storage'
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Domain/{Entity,Repository}'
+            - '../src/Kernel.php'
+    App\Application\I18n\TranslationBankService:
+        arguments:
+            $bankFile:      '%app.i18n.bank_file%'
+            $languagesFile: '%app.i18n.languages_file%'
+            $cacheDir:      '%kernel.cache_dir%'
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones

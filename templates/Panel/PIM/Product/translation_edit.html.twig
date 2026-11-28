@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+{% block title %}Translation ({{ langLabel }}) —  {% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:840px;width:100%;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">{{ langLabel }} translation</h1>
+            <small class="text-muted">Product id: <code> {{productId}} </code></small>
+        </div>
+        <a href="{{ path('panel_products_show', {id:  productId}) }}" class="btn btn-outline-secondary">← Back</a>
+    </div>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('edit-trans-' ~  productId ~ '-' ~ lang) }}">
+
+        <h2 class="h6 mt-4">Content</h2>
+        <div class="row g-2">
+            <div class="col-md-8">
+                <label class="form-label">Title *</label>
+                <input name="title" value="{{ translation.title ?? '' }}" class="form-control" required maxlength="255">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select name="translation_status" class="form-select">
+                    {% for s in statuses %}
+                        <option value="{{ s.value }}" {% if translation and translation.translationStatus == s.value %}selected{% endif %}>{{ s.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Subtitle</label>
+                <input name="subtitle" value="{{ translation.subtitle ?? '' }}" class="form-control" maxlength="255">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Short description <small class="text-muted">(max 500)</small></label>
+                <textarea name="short_description" class="form-control" maxlength="500" rows="2">{{ translation.shortDescription ?? '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Long description</label>
+                <textarea name="long_description" class="form-control" rows="5">{{ translation.longDescription ?? '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Marketing text</label>
+                <textarea name="marketing_text" class="form-control" rows="3">{{ translation.marketingText ?? '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Web text</label>
+                <textarea name="web_text" class="form-control" rows="3">{{ translation.webText ?? '' }}</textarea>
+            </div>
+        </div>
+
+        <h2 class="h6 mt-4">SEO</h2>
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label class="form-label">Slug *</label>
+                <input name="slug" value="{{ translation.slug ?? '' }}" class="form-control" maxlength="255"
+                       placeholder="auto-generated from title if empty">
+                <div class="form-text">Lowercase letters, digits, dashes. Unique per workstation per language.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">SEO title</label>
+                <input name="seo_title" value="{{ translation.seoTitle ?? '' }}" class="form-control" maxlength="255">
+                <div class="form-text">Ideal: 50–60 characters.</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">SEO description</label>
+                <textarea name="seo_description" class="form-control" rows="2">{{ translation.seoDescription ?? '' }}</textarea>
+                <div class="form-text">Ideal: 150–160 characters.</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">SEO keywords</label>
+                <input name="seo_keywords" value="{{ translation.seoKeywords ?? '' }}" class="form-control"
+                       placeholder="comma, separated, keywords">
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Save translation</button>
+            <a href="{{ path('panel_products_show', {id:  productId}) }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

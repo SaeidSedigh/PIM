@@ -1,0 +1,174 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Brands_Title'|trans }}{% endblock %}
+
+{% block body %}
+
+<div class="app-main content-card w-100">
+
+    {# Page Header #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="h4 mb-1">{{ 'Brands_Title'|trans }}</h1>
+            <p class="text-muted small mb-0">{{ 'Brands_Subtitle'|trans }}</p>
+        </div>
+
+        <a href="{{ path('panel_brands_new', selectedManufacturerId ? {manufacturer: selectedManufacturerId} : {}) }}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            {{ 'Brands_New'|trans }}
+        </a>
+
+    </div>
+
+
+    {# Flash Messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Brands_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Brands_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+
+    {# Filters #}
+    <form method="get" class="mb-4">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+
+                <label for="manufacturer-filter" class="form-label fw-semibold">
+                    {{ 'Brands_FilterManufacturer'|trans }}
+                </label>
+
+                <select
+                    id="manufacturer-filter"
+                    name="manufacturer"
+                    class="form-select"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">{{ 'Brands_AllManufacturers'|trans }}</option>
+
+                    {% for m in manufacturers %}
+                        <option value="{{ m.id }}"
+                            {% if m.id == selectedManufacturerId %}selected{% endif %}>
+                            {{ m.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    {# Brands Table #}
+    {% if items is empty %}
+
+        <div class="text-center py-5">
+
+            <div class="mb-3 text-muted">
+                <i class="bi bi-tags" style="font-size: 2.5rem;"></i>
+            </div>
+
+            <h5>{{ 'Brands_EmptyTitle'|trans }}</h5>
+
+            <p class="text-muted mb-3">
+                {{ 'Brands_EmptyText'|trans }}
+            </p>
+
+            <a href="{{ path('panel_brands_new', selectedManufacturerId ? {manufacturer: selectedManufacturerId} : {}) }}"
+               class="btn btn-primary btn-sm">
+                {{ 'Brands_CreateFirst'|trans }}
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Brands_ColLogo'|trans }}</th>
+                        <th scope="col">{{ 'Brands_ColName'|trans }}</th>
+                        <th scope="col">{{ 'Brands_ColManufacturer'|trans }}</th>
+                        <th scope="col">{{ 'Brands_ColStatus'|trans }}</th>
+                        <th scope="col" class="text-end">{{ 'Brands_ColActions'|trans }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for b in items %}
+
+                        <tr>
+
+                            <td>
+                                {% if b.logoUrl %}
+                                    <img
+                                        src="{{ b.logoUrl }}"
+                                        alt="{{ 'Brands_LogoAlt'|trans({'%name%': b.name}) }}"
+                                        loading="lazy"
+                                        style="height:32px;width:64px;"
+                                    >
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>{{ b.name }}</strong>
+                            </td>
+
+                            <td>
+                                <a href="{{ path('panel_manufacturers_show', {id: b.manufacturerId}) }}"
+                                   class="text-decoration-none">
+                                    {{ b.manufacturerName }}
+                                </a>
+                            </td>
+
+                            <td>
+                                {% if b.isActive %}
+                                    <span class="badge bg-success">{{ 'Brands_StatusActive'|trans }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ 'Brands_StatusInactive'|trans }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end">
+                                <a href="{{ path('panel_brands_show', {id: b.id}) }}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    {{ 'Brands_View'|trans }}
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

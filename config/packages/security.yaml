@@ -1,0 +1,93 @@
+security:
+    password_hashers:
+        App\Security\Entity\GodUser:                  { algorithm: auto }
+        App\Domain\User\Entity\M_User:       { algorithm: auto }
+
+    providers:
+        god_user_provider:
+            entity:
+                class: App\Security\Entity\GodUser
+                property: username
+                manager_name: security
+
+        workstation_user_provider:
+            entity:
+                class: App\Domain\User\Entity\M_User
+                property: username
+                manager_name: default
+
+        chain_provider:
+            chain:
+                providers: [god_user_provider, workstation_user_provider]
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+
+        api_login:
+            pattern: ^/api/login_check$
+            stateless: true
+            provider: chain_provider
+            json_login:
+                check_path: api_login_check
+                username_path: username
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+        # ────────────────────────────────────────────────────────────────
+        # NEW: API firewall — consumes Bearer tokens on /api/* and /graphql
+        # Must come AFTER api_login (which has a specific pattern) and
+        # BEFORE god/workstation (which have ^/system patterns).
+        # ────────────────────────────────────────────────────────────────
+        api:                                                          # ← NEW
+            pattern: ^/(api|graphql)(/|$)                            # ← NEW
+            stateless: true                                          # ← NEW
+            provider: chain_provider                                 # ← NEW
+            jwt: ~                                                   # ← NEW (Lexik authenticator)
+            entry_point: jwt                                         # ← NEW (proper 401 responses)
+
+        god:
+            pattern: ^/system/god
+            lazy: false
+            provider: god_user_provider
+            form_login:
+                login_path: god_login
+                check_path: god_login
+                default_target_path: /system/god/dashboard
+            logout:
+                path: god_logout
+                target: god_login
+            entry_point: form_login
+
+        workstation:
+            pattern: ^/system
+            lazy: false
+            provider: workstation_user_provider
+            form_login:
+                login_path: workstation_login
+                check_path: workstation_login
+                default_target_path: /system/dashboard
+            logout:
+                path: workstation_logout
+                target: workstation_login
+            entry_point: form_login
+
+    access_control:
+        - { path: ^/system/god/login$,  roles: PUBLIC_ACCESS }
+        - { path: ^/system/login$,      roles: PUBLIC_ACCESS }
+        - { path: ^/api/login_check$,   roles: PUBLIC_ACCESS }
+        - { path: ^/$,                  roles: PUBLIC_ACCESS }
+        - { path: ^/system/god,         roles: ROLE_GOD }
+        - { path: ^/system,             roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/(api|graphql),      roles: IS_AUTHENTICATED_FULLY }
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

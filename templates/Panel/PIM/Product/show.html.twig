@@ -1,0 +1,319 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ product.code }} — Product{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100">
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">{{ product.code }}</h1>
+            <span class="badge {{ product.statusBadgeClass }}">{{ product.statusLabel }}</span>
+            {% if product.isTemplate %}<span class="badge bg-info text-dark">Template</span>{% endif %}
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('panel_products_edit', {id: product.id}) }}" class="btn btn-outline-secondary">Edit</a>
+            <a href="{{ path('panel_products_index') }}" class="btn btn-outline-secondary">← Back</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h2 class="h6">Identity</h2>
+            <dl class="row small">
+                <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ product.productTypeLabel }}</dd>
+                <dt class="col-sm-4">Kind</dt><dd class="col-sm-8">{{ product.productKindLabel }}</dd>
+                <dt class="col-sm-4">External ID</dt><dd class="col-sm-8"><code>{{ product.externalProductId ?? '—' }}</code></dd>
+                <dt class="col-sm-4">Mfr. code</dt><dd class="col-sm-8"><code>{{ product.manufacturerProductCode ?? '—' }}</code></dd>
+                <dt class="col-sm-4">GTIN</dt><dd class="col-sm-8"><code>{{ product.gtin ?? '—' }}</code></dd>
+                <dt class="col-sm-4">Manufacturer</dt><dd class="col-sm-8">{{ product.manufacturerName ?? '—' }}</dd>
+                <dt class="col-sm-4">Brand</dt><dd class="col-sm-8">{{ product.brandName ?? '—' }}</dd>
+            </dl>
+        </div>
+        <div class="col-md-6">
+            <h2 class="h6">Physical</h2>
+            <dl class="row small">
+                <dt class="col-sm-4">Weight</dt><dd class="col-sm-8">{{ product.weight ? product.weight ~ ' ' ~ (product.weightUom ?? '') : '—' }}</dd>
+                <dt class="col-sm-4">Dimensions</dt><dd class="col-sm-8">
+                    {% if product.width or product.height or product.depth %}
+                        {{ product.width ?? '?' }} × {{ product.height ?? '?' }} × {{ product.depth ?? '?' }} {{ product.dimensionUom ?? '' }}
+                    {% else %}—{% endif %}
+                </dd>
+                <dt class="col-sm-4">Volume</dt><dd class="col-sm-8">{{ product.volume ? product.volume ~ ' ' ~ (product.volumeUom ?? '') : '—' }}</dd>
+                <dt class="col-sm-4">Start date</dt><dd class="col-sm-8">{{ product.productStartDate ?? '—' }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <h2 class="h6 mt-4">Compliance</h2>
+    <div class="d-flex flex-wrap gap-2">
+        {% if product.productRohs %}<span class="badge bg-success">RoHS</span>{% endif %}
+        {% if product.productCeMark %}<span class="badge bg-success">CE</span>{% endif %}
+        {% if product.productSds %}<span class="badge bg-success">SDS</span>{% endif %}
+        {% if product.productContainsBatteries %}<span class="badge bg-warning text-dark">Batteries</span>{% endif %}
+        {% if product.productReach %}<span class="badge bg-success">REACH</span>{% endif %}
+        {% if not (product.productRohs or product.productCeMark or product.productSds or product.productContainsBatteries or product.productReach) %}
+            <span class="text-muted small">No compliance flags set.</span>
+        {% endif %}
+    </div>
+
+    <h2 class="h6 mt-4">Categories</h2>
+    {% if product.categories is empty %}
+        <p class="text-muted small">No categories assigned.</p>
+    {% else %}
+        <table class="table table-sm">
+            <thead><tr><th>Category</th><th>Path</th><th>Order</th><th>Primary</th><th></th></tr></thead>
+            <tbody>
+            {% for c in product.categories %}
+                <tr>
+                    <td><strong>{{ c.categoryName }}</strong> <code class="small">{{ c.categoryCode }}</code></td>
+                    <td><code class="small">{{ c.categoryPath }}</code></td>
+                    <td>{{ c.sortOrder }}</td>
+                    <td>{% if c.isPrimary %}<span class="badge bg-primary">Primary</span>{% endif %}</td>
+                    <td class="text-end">
+                        {% if not c.isPrimary %}
+                            <form method="post" action="{{ path('panel_products_category_primary', {id: product.id, cid: c.categoryId}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cat-prim' ~ product.id ~ '-' ~ c.categoryId) }}">
+                                <button class="btn btn-sm btn-outline-primary">Set primary</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{{ path('panel_products_category_remove', {id: product.id, cid: c.categoryId}) }}" class="d-inline"
+                              onsubmit="return confirm('Remove this category?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cat-rm' ~ product.id ~ '-' ~ c.categoryId) }}">
+                            <button class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <form method="post" action="{{ path('panel_products_category_add', {id: product.id}) }}" class="row g-2 mt-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('cat-add' ~ product.id) }}">
+        <div class="col-md-6">
+            <select name="category_id" class="form-select" required>
+                <option value="">— Select category —</option>
+                {% for cat in allCategories %}
+                    {% set catName = cat.translationFor('en') ? cat.translationFor('en').name : (cat.translations.first ? cat.translations.first.name : cat.code) %}
+                    <option value="{{ cat.id }}">{{ cat.path }} {{ catName }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Add category</button>
+        </div>
+    </form>
+    <hr />
+    <h2 class="h6 mt-4">Translations</h2>
+    {% if translationTab.translations is empty %}
+        <p class="text-muted small">No translations yet. Publishing requires at least one.</p>
+    {% else %}
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Language</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Slug</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for lang, t in translationTab.translations %}
+                <tr>
+                    <td><strong>{{ t.languageLabel }}</strong> <code class="small text-muted">{{ lang }}</code></td>
+                    <td>{{ t.title }}</td>
+                    <td><span class="badge {{ t.translationStatusBadgeClass }}">{{ t.translationStatusLabel }}</span></td>
+                    <td>
+                        {% if t.hasSeo %}<code class="small">{{ t.slug }}</code>
+                        {% else %}<span class="text-muted small">— missing —</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ path('panel_products_translation_edit', {id: product.id, lang: lang}) }}"
+                           class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <form method="post" action="{{ path('panel_products_translation_delete', {id: product.id, lang: lang}) }}"
+                              class="d-inline"
+                              onsubmit="return confirm('Delete the {{ t.languageLabel }} translation?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('del-trans-' ~ product.id ~ '-' ~ lang) }}">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if translationTab.availableLanguages is not empty %}
+        <div class="mt-2 d-flex align-items-center gap-2">
+            <span class="text-muted small">Add language:</span>
+            {% for code, label in translationTab.availableLanguages %}
+                <a href="{{ path('panel_products_translation_edit', {id: product.id, lang: code}) }}"
+                   class="btn btn-sm btn-outline-primary">{{ label }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <hr>
+
+    <h2 class="h5">Workflow</h2>
+    <div class="d-flex flex-wrap gap-2">
+        {% if 'submit' in allowed %}
+            <form method="post" action="{{ path('panel_products_submit', {id: product.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <button class="btn btn-primary" style="background:var(--accent);border:none;">Submit for review</button>
+            </form>
+        {% endif %}
+        {% if 'approve' in allowed %}
+            <form method="post" action="{{ path('panel_products_approve', {id: product.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <button class="btn btn-success">Approve</button>
+            </form>
+        {% endif %}
+        {% if 'reject' in allowed %}
+            <form method="post" action="{{ path('panel_products_reject', {id: product.id}) }}" class="d-flex gap-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <input name="note" class="form-control form-control-sm" placeholder="Rejection note" required>
+                <button class="btn btn-warning">Reject</button>
+            </form>
+        {% endif %}
+        {% if 'publish' in allowed %}
+            <form method="post" action="{{ path('panel_products_publish', {id: product.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <button class="btn btn-success">Publish</button>
+            </form>
+        {% endif %}
+        {% if 'unpublish' in allowed %}
+            <form method="post" action="{{ path('panel_products_unpublish', {id: product.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <button class="btn btn-outline-warning">Unpublish</button>
+            </form>
+        {% endif %}
+        {% if 'republish' in allowed %}
+            <form method="post" action="{{ path('panel_products_unpublish', {id: product.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <input type="hidden" name="republish" value="1">
+                <button class="btn btn-success">Republish</button>
+            </form>
+        {% endif %}
+        {% if 'archive' in allowed %}
+            <form method="post" action="{{ path('panel_products_archive', {id: product.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('workflow-' ~ product.id) }}">
+                <button class="btn btn-outline-dark">Archive</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <hr>
+        <h2 class="h6 mt-4">Media</h2>
+    
+    {% if assets is empty %}
+        <p class="text-muted small">No images yet. Publishing requires at least one primary image.</p>
+    {% else %}
+        <div class="row g-3 mb-3">
+            {% for a in assets %}
+                <div class="col-md-3">
+                    <div class="border rounded p-2" style="background:#fff;">
+                        <div style="aspect-ratio:1; overflow:hidden; background:#f8f9fa; display:flex; align-items:center; justify-content:center;">
+                            <img src="{{ a.sourceUrl }}" alt="{{ a.altTextByLanguage['en'] ?? '' }}"
+                                 style="max-width:100%; max-height:200px; object-fit:contain;">
+                        </div>
+                        <div class="mt-2 d-flex justify-content-between align-items-center">
+                            {% if a.isPrimary %}
+                                <span class="badge bg-primary">Primary</span>
+                            {% else %}
+                                <span class="text-muted small">#{{ a.sortOrder + 1 }}</span>
+                            {% endif %}
+                            <small class="text-muted">{{ a.mimeType ?? '' }}</small>
+                        </div>
+                        <div class="mt-2 d-flex gap-1">
+                            {% if not a.isPrimary %}
+                                <form method="post" action="{{ path('panel_products_asset_primary', {id: product.id, aid: a.id}) }}" class="flex-grow-1">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('asset-primary' ~ product.id ~ '-' ~ a.id) }}">
+                                    <button class="btn btn-sm btn-outline-primary w-100">Set primary</button>
+                                </form>
+                            {% endif %}
+                            <form method="post" action="{{ path('panel_products_asset_remove', {id: product.id, aid: a.id}) }}"
+                                  onsubmit="return confirm('Remove this image?');" class="flex-grow-1">
+                                <input type="hidden" name="_token" value="{{ csrf_token('asset-remove' ~ product.id ~ '-' ~ a.id) }}">
+                                <button class="btn btn-sm btn-outline-danger w-100">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {# ============== ASSETS ============== #}
+    {% include 'panel/pim/product/_assets_panel.html.twig' with {
+        product: product
+    } only %}
+    <h3 class="h6">Add image by URL</h3>
+    <form method="post" action="{{ path('panel_products_asset_add', {id: product.id}) }}" class="row g-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('asset-add' ~ product.id) }}">
+        <div class="col-md-6">
+            <input name="source_url" class="form-control" placeholder="https://example.com/image.jpg" required maxlength="2048">
+            <div class="form-text">Direct URL to an image file (jpg, png, webp, svg…).</div>
+        </div>
+        <div class="col-md-4">
+            <input name="alt_text_en" class="form-control" placeholder="Alt text (English)" maxlength="255">
+        </div>
+        <div class="col-md-2 d-flex align-items-center">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="set_as_primary" value="1" id="set_as_primary">
+                <label class="form-check-label small" for="set_as_primary">Set as primary</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Add image</button>
+        </div>
+    </form>
+
+    <hr />
+
+
+    <h2 class="h5">Status history</h2>
+    {% if history is empty %}
+        <p class="text-muted">No history yet.</p>
+    {% else %}
+        <table class="table table-sm">
+            <thead><tr><th>When</th><th>From → To</th><th>By</th><th>Note</th></tr></thead>
+            <tbody>
+            {% for h in history %}
+                <tr>
+                    <td>{{ h.changedAt|date('Y-m-d H:i') }}</td>
+                    <td>{{ h.fromStatusLabel ?? '—' }} → <strong>{{ h.toStatusLabel }}</strong></td>
+                    <td>{{ h.changedByUsername ?? '—' }}</td>
+                    <td>{{ h.note ?? '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    {# ============== CUSTOM FEATURES ============== #}
+    {% include 'panel/pim/product/_features_panel.html.twig' with {
+        product: product,
+        customAttachments: customAttachments,
+        availableClasses: availableClasses
+    } only %}
+        {# ============== TRADE ITEMS ============== #}
+    {% include 'panel/pim/product/_trade_items_panel.html.twig' with {
+        product: product,
+        tradeItems: tradeItems
+    } only %}
+    {# ============== CHANNELS ============== #}
+    {% include 'panel/pim/product/_channels_panel.html.twig' with {
+        product: product,
+        channelStates: channelStates,
+        availableChannels: availableChannels
+    } only %}
+    <hr>
+    {# ============== ETIM ============== #}
+    {% include 'panel/pim/product/_etim_panel.html.twig' with {
+        product: product,
+        etimClasses: etimClasses
+    } only %}
+    
+</div>
+{% endblock %}

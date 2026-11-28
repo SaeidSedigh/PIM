@@ -1,0 +1,22 @@
+{
+    "en": {
+        "label": "English",
+        "dir": "ltr",
+        "flag": "🇬🇧"
+    },
+    "fa": {
+        "label": "فارسی",
+        "dir": "rtl",
+        "flag": "🇮🇷"
+    },
+    "ru": {
+        "label": "Русский",
+        "dir": "ltr",
+        "flag": "🇷🇺"
+    },
+    "tr": {
+        "label": "Türkçe",
+        "dir": "ltr",
+        "flag": "🇹🇷"
+    }
+}

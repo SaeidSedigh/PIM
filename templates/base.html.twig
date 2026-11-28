@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+{% set __lang = panel_languages()[app.request.locale] ?? null %}
+<html lang="{{ app.request.locale }}" dir="{{ __lang ? __lang.dir : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PIM{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/panel.css') }}">
+
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    <div class="d-flex vh-100 w-100 overflow-hidden">
+
+        {# ================= LEFT SIDEBAR (backend-driven) ================= #}
+        <aside class="sidebar-left bg-accent">
+            <div class="d-flex align-items-center gap-2 p-4 border-bottom border-accent">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span class="fs-4 fw-bold tracking-wide">{% block brand %}PIM{% endblock %}</span>
+            </div>
+
+            <nav id="navWordpressNavBar" class="flex-grow-1 overflow-auto py-2">
+                {% include 'panel/_menu_tree.html.twig' with { items: panel_menu() } %}
+            </nav>
+
+            <div class="p-3 border-top border-accent d-flex align-items-center gap-3">
+                <div id="divUsernameShort"
+                     class="bg-white text-accent rounded-circle d-flex align-items-center
+                            justify-content-center fw-bold"
+                     style="width:36px;height:36px;">
+                    {{ app.user ? app.user.userIdentifier|slice(0, 2)|upper : '??' }}
+                </div>
+                <div class="flex-grow-1 lh-sm">
+                    <div class="fw-bold text-white fs-6"
+                         id="sidebarUsername">{{ app.user ? app.user.userIdentifier : 'Guest' }}</div>
+                    <div class="text-white opacity-75" style="font-size:.75rem;"
+                         id="sidebarRole">{% block user_role %}User{% endblock %}</div>
+                </div>
+            </div>
+        </aside>
+
+        {# ================= MAIN WRAPPER ================= #}
+        <div class="d-flex flex-column flex-grow-1 main-content-wrapper overflow-hidden">
+
+            {# ---------- TOP BAR ---------- #}
+            <header id="headerHeaderTopBar"
+                    class="top-bar bg-accent d-flex align-items-center justify-content-between px-4 border-bottom border-accent">
+
+                <div class="position-relative" style="width:400px;max-width:100%;">
+                    <div class="search-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </div>
+                    <input type="search" class="form-control search-input rounded-3"
+                           placeholder="Search products, categories, or SKUs...">
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <button id="btnNotification"
+                            class="btn btn-link text-white position-relative p-2 text-decoration-none"
+                            aria-label="Notifications">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span id="notificationBadge"
+                              class="position-absolute top-0 start-100 translate-middle
+                                     badge rounded-pill bg-danger"
+                              style="font-size:.6rem; display:none;">0</span>
+                    </button>
+
+                    <button class="btn btn-link text-white p-2 text-decoration-none" aria-label="Messages">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </button>
+
+                    <button class="btn btn-link text-white p-2 text-decoration-none" aria-label="Help">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </button>
+
+                    <div class="d-flex align-items-center gap-2 border-start border-accent ps-3 ms-2">
+                        <div class="bg-white text-accent rounded-circle d-flex align-items-center
+                                    justify-content-center fw-bold"
+                             style="width:32px;height:32px;font-size:.875rem;"
+                             id="topBarAvatar">
+                            {{ app.user ? app.user.userIdentifier|slice(0, 2)|upper : '??' }}
+                        </div>
+                        <span class="text-white opacity-75 fs-6">▾</span>
+                    </div>
+                </div>
+                {% set all_languages = panel_languages() %}
+                {% set current = app.request.locale %}
+                {% set current_meta = all_languages[current] ?? null %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        {{ current_meta ? current_meta.flag : '🌐' }} {{ current|upper }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% for code, meta in all_languages %}
+                            <li>
+                                <a class="dropdown-item {{ code == current ? 'active' : '' }}"
+                                href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|default({})|merge({_locale: code})) }}">
+                                    {{ meta.flag }} {{ meta.label }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+            </header>
+
+            {# ---------- MAIN CONTENT ---------- #}
+            <main id="mainMainContainer"
+                  class="pattern-dots flex-grow-1 overflow-auto p-4 d-flex justify-content-center">
+                {% block body %}{% endblock %}
+            </main>
+        </div>
+
+        {# ================= RIGHT SIDEBAR (dynamic, filled by JS) ================= #}
+        <aside id="asideDynamicNavbar" class="sidebar-right">
+            <div class="panel-collapse-bottom mt-auto mb-3">
+                <button class="btn btn-light rounded-circle shadow-sm border d-flex
+                               align-items-center justify-content-center"
+                        style="width:40px;height:40px;"
+                        title="Collapse">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/panel.js') }}"></script>
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

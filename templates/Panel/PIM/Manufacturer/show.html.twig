@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ item.name }} — Manufacturer{% endblock %}
+
+{% block body %}
+<div class="content-card w-100" style="max-width:720px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">{{ item.name }}</h1>
+            {% if not item.isActive %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('panel_brands_index', {manufacturer: item.id}) }}" class="btn btn-outline-secondary">View brands</a>
+            <a href="{{ path('panel_manufacturers_index') }}" class="btn btn-outline-secondary">← Back</a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    <dl class="row">
+        <dt class="col-sm-3">Country</dt><dd class="col-sm-9">{{ item.countryCode ?? '—' }}</dd>
+        <dt class="col-sm-3">External ID</dt><dd class="col-sm-9"><code>{{ item.externalId ?? '—' }}</code></dd>
+        <dt class="col-sm-3">Brands</dt><dd class="col-sm-9">{{ item.brandCount }}</dd>
+        <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ item.createdAt }}</dd>
+    </dl>
+
+    <hr>
+
+    <h2 class="h5">Edit</h2>
+    <form method="post" action="{{ path('panel_manufacturers_update', {id: item.id}) }}" class="row g-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('update-manufacturer' ~ item.id) }}">
+        <div class="col-md-5">
+            <input name="name" value="{{ item.name }}" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+            <input name="country_code" value="{{ item.countryCode ?? '' }}" class="form-control" maxlength="2" pattern="[A-Za-z]{2}" placeholder="Country">
+        </div>
+        <div class="col-md-4">
+            <input name="external_id" value="{{ item.externalId ?? '' }}" class="form-control" maxlength="100" placeholder="External ID">
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">Save</button>
+        </div>
+    </form>
+
+    <hr>
+
+    <form method="post" action="{{ path('panel_manufacturers_toggle', {id: item.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('toggle-manufacturer' ~ item.id) }}">
+        <input type="hidden" name="activate" value="{{ item.isActive ? '0' : '1' }}">
+        <button class="btn btn-outline-{{ item.isActive ? 'warning' : 'success' }}">
+            {{ item.isActive ? 'Deactivate' : 'Activate' }}
+        </button>
+        {% if item.isActive and item.brandCount > 0 %}
+            <span class="text-muted small ms-2">{{ item.brandCount }} brand(s) will be excluded from new product dropdowns.</span>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

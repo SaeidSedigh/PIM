@@ -1,0 +1,829 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'PriceLists_Show_PageTitle'|trans({'%name%': item.name}) }}{% endblock %}
+
+{% block body %}
+<div class="content-card w-100 price-list-detail-page">
+
+    {# Header #}
+    <div class="price-list-detail-header">
+        <div class="price-list-detail-identity">
+            <div class="price-list-detail-icon">
+                <i class="bi bi-currency-exchange"></i>
+            </div>
+
+            <div class="price-list-detail-title">
+                <div class="price-list-detail-title-row">
+                    <h1 class="h4 mb-0">{{ item.name }}</h1>
+
+                    {% if item.isDefault %}
+                        <span class="price-list-detail-default-badge">
+                            <i class="bi bi-star-fill"></i>
+                            {{ 'PriceLists_ColDefault'|trans }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <code class="price-list-detail-code">{{ item.code }}</code>
+            </div>
+        </div>
+
+        <a href="{{ path('panel_price_lists_index') }}"
+           class="price-list-detail-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            <span>{{ 'PriceLists_Show_Back'|trans }}</span>
+        </a>
+    </div>
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success d-flex align-items-center gap-2 price-list-detail-alert" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 price-list-detail-alert" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+
+    {# Overview #}
+    <section class="price-list-detail-overview">
+        <div class="price-list-overview-card">
+            <div class="price-list-overview-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div>
+                <span class="price-list-overview-label">{{ 'PriceLists_ColCurrency'|trans }}</span>
+                <strong class="price-list-overview-value">{{ item.currency }}</strong>
+            </div>
+        </div>
+
+        <div class="price-list-overview-card">
+            <div class="price-list-overview-icon">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div>
+                <span class="price-list-overview-label">{{ 'PriceLists_ColCountry'|trans }}</span>
+                <strong class="price-list-overview-value">{{ item.countryCode ?? '—' }}</strong>
+            </div>
+        </div>
+
+        <div class="price-list-overview-card">
+            <div class="price-list-overview-icon">
+                <i class="bi bi-tags"></i>
+            </div>
+            <div>
+                <span class="price-list-overview-label">{{ 'PriceLists_Show_PricesSet'|trans }}</span>
+                <strong class="price-list-overview-value">{{ item.priceCount }}</strong>
+            </div>
+        </div>
+    </section>
+
+    {# Configuration information #}
+    <section class="price-list-detail-section">
+        <div class="price-list-detail-section-heading">
+            <div class="price-list-detail-section-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+            <div>
+                <h2>{{ 'PriceLists_Show_ConfigHeading'|trans }}</h2>
+                <p>{{ 'PriceLists_Show_ConfigSubtitle'|trans }}</p>
+            </div>
+        </div>
+
+        <div class="price-list-config-grid">
+            <div class="price-list-config-item">
+                <span class="price-list-config-label">{{ 'PriceLists_ColCurrency'|trans }}</span>
+                <strong>{{ item.currency }}</strong>
+            </div>
+
+            <div class="price-list-config-item">
+                <span class="price-list-config-label">{{ 'PriceLists_ColCountry'|trans }}</span>
+                <strong>{{ item.countryCode ?? 'PriceLists_Show_AllCountries'|trans }}</strong>
+            </div>
+
+            <div class="price-list-config-item">
+                <span class="price-list-config-label">{{ 'PriceLists_ColChannel'|trans }}</span>
+                <div class="price-list-config-channel">
+                    {% if item.channelName %}
+                        <strong>{{ item.channelName }}</strong>
+                        <code>{{ item.channelCode }}</code>
+                    {% else %}
+                        <strong>{{ 'PriceLists_Show_AllChannels'|trans }}</strong>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="price-list-config-item">
+                <span class="price-list-config-label">{{ 'PriceLists_Show_LabelAvailability'|trans }}</span>
+                {% if item.isActive %}
+                    <span class="price-list-detail-status price-list-detail-status-active">
+                        <span class="price-list-detail-status-dot"></span>
+                        {{ 'PriceLists_StatusActive'|trans }}
+                    </span>
+                {% else %}
+                    <span class="price-list-detail-status price-list-detail-status-inactive">
+                        <span class="price-list-detail-status-dot"></span>
+                        {{ 'PriceLists_StatusInactive'|trans }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# Edit form #}
+    <section class="price-list-detail-section">
+        <div class="price-list-detail-section-heading">
+            <div class="price-list-detail-section-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h2>{{ 'PriceLists_Show_EditHeading'|trans }}</h2>
+                <p>{{ 'PriceLists_Show_EditSubtitle'|trans }}</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="{{ path('panel_price_lists_update', {id: item.id}) }}"
+              class="price-list-edit-form">
+
+            <input type="hidden" name="_token" value="{{ csrf_token('update-price-list' ~ item.id) }}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="price_list_name" class="form-label price-list-detail-form-label">
+                        {{ 'PriceLists_New_FieldName'|trans }}
+                    </label>
+                    <input
+                        id="price_list_name"
+                        name="name"
+                        value="{{ item.name }}"
+                        class="form-control price-list-detail-form-control"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-3">
+                    <label for="price_list_country" class="form-label price-list-detail-form-label">
+                        {{ 'PriceLists_New_FieldCountry'|trans }}
+                    </label>
+                    <input
+                        id="price_list_country"
+                        name="country_code"
+                        value="{{ item.countryCode ?? '' }}"
+                        class="form-control price-list-detail-form-control price-list-detail-code-input"
+                        maxlength="2"
+                        placeholder="{{ 'PriceLists_New_FieldCountryPlaceholder'|trans }}"
+                    >
+                </div>
+
+                <div class="col-md-3">
+                    <label for="price_list_channel" class="form-label price-list-detail-form-label">
+                        {{ 'PriceLists_New_FieldChannel'|trans }}
+                    </label>
+                    <select
+                        id="price_list_channel"
+                        name="channel_id"
+                        class="form-select price-list-detail-form-control"
+                    >
+                        <option value="0">{{ 'PriceLists_Show_AllChannels'|trans }}</option>
+                        {% for ch in channels %}
+                            <option value="{{ ch.id }}" {% if ch.id == item.channelId %}selected{% endif %}>
+                                {{ ch.name }} ({{ ch.code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="price-list-edit-options">
+                <label class="price-list-edit-option" for="is_default">
+                    <span class="price-list-option-icon">
+                        <i class="bi bi-star"></i>
+                    </span>
+                    <span class="price-list-option-copy">
+                        <strong>{{ 'PriceLists_Show_DefaultLabel'|trans }}</strong>
+                        <small>{{ 'PriceLists_Show_DefaultHelp'|trans }}</small>
+                    </span>
+                    <span class="form-check form-switch">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            name="is_default"
+                            value="1"
+                            id="is_default"
+                            {% if item.isDefault %}checked{% endif %}
+                        >
+                    </span>
+                </label>
+
+                <label class="price-list-edit-option" for="is_active">
+                    <span class="price-list-option-icon">
+                        <i class="bi bi-toggle-on"></i>
+                    </span>
+                    <span class="price-list-option-copy">
+                        <strong>{{ 'PriceLists_Show_ActiveLabel'|trans }}</strong>
+                        <small>{{ 'PriceLists_Show_ActiveHelp'|trans }}</small>
+                    </span>
+                    <span class="form-check form-switch">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            name="is_active"
+                            value="1"
+                            id="is_active"
+                            {% if item.isActive %}checked{% endif %}
+                        >
+                    </span>
+                </label>
+            </div>
+
+            <div class="price-list-edit-actions">
+                <button type="submit" class="btn price-list-detail-save-btn">
+                    <i class="bi bi-check-lg"></i>
+                    {{ 'PriceLists_Show_Save'|trans }}
+                </button>
+            </div>
+        </form>
+    </section>
+
+    {# Danger zone #}
+    <section class="price-list-danger-zone">
+        <div class="price-list-danger-heading">
+            <div class="price-list-danger-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+            <div>
+                <h2>{{ 'PriceLists_Show_DangerHeading'|trans }}</h2>
+                <p>{{ 'PriceLists_Show_DangerSubtitle'|trans }}</p>
+            </div>
+        </div>
+
+        <div class="price-list-danger-content">
+            <div>
+                <strong>{{ 'PriceLists_Show_DeleteLabel'|trans }}</strong>
+                <p>
+                    {{ 'PriceLists_Show_DeleteText'|trans }}
+                </p>
+            </div>
+
+            <form method="post"
+                  action="{{ path('panel_price_lists_delete', {id: item.id}) }}"
+                  onsubmit="return confirm('{{ 'PriceLists_Show_DeleteConfirm'|trans|e('js') }}');">
+
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-price-list' ~ item.id) }}">
+
+                <button type="submit" class="btn price-list-delete-btn">
+                    <i class="bi bi-trash3"></i>
+                    {{ 'PriceLists_Show_DeleteButton'|trans }}
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+<style>
+    
+/* =========================================
+   PRICE LIST DETAIL
+   ========================================= */
+
+.price-list-detail-page {
+    max-width: 850px;
+    margin-inline: auto;
+    --price-list-detail-accent: var(--accent);
+}
+
+/* Header */
+
+.price-list-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.5rem;
+}
+
+.price-list-detail-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.price-list-detail-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--price-list-detail-accent) 11%, transparent);
+    color: var(--price-list-detail-accent);
+    font-size: 1.35rem;
+}
+
+.price-list-detail-title {
+    min-width: 0;
+}
+
+.price-list-detail-title h1 {
+    color: var(--bs-emphasis-color);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+.price-list-detail-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-block-end: 0.35rem;
+}
+
+.price-list-detail-code {
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.price-list-detail-default-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--price-list-detail-accent) 10%, transparent);
+    color: var(--price-list-detail-accent);
+    font-size: 0.72rem;
+    font-weight: 750;
+}
+
+.price-list-detail-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.65rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.82rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.price-list-detail-back-btn:hover {
+    border-color: var(--price-list-detail-accent);
+    color: var(--price-list-detail-accent);
+}
+
+/* Alerts */
+
+.price-list-detail-alert {
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* Overview cards */
+
+.price-list-detail-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-block-end: 1.5rem;
+}
+
+.price-list-overview-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.8rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.price-list-overview-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.35rem;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.7rem;
+    background: var(--bs-body-bg);
+    color: var(--price-list-detail-accent);
+    font-size: 1rem;
+}
+
+.price-list-overview-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.price-list-overview-label {
+    color: var(--bs-secondary-color);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.price-list-overview-value {
+    color: var(--bs-emphasis-color);
+    font-size: 1.05rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+/* Sections */
+
+.price-list-detail-section {
+    padding: 1.3rem;
+    margin-block-end: 1.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.9rem;
+    background: var(--bs-body-bg);
+}
+
+.price-list-detail-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-block-end: 1.2rem;
+}
+
+.price-list-detail-section-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.7rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--price-list-detail-accent);
+    font-size: 1rem;
+}
+
+.price-list-detail-section-heading h2 {
+    margin: 0 0 0.2rem;
+    color: var(--bs-emphasis-color);
+    font-size: 0.98rem;
+    font-weight: 750;
+}
+
+.price-list-detail-section-heading p {
+    margin: 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+}
+
+/* Configuration grid */
+
+.price-list-config-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.price-list-config-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0.85rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.7rem;
+}
+
+.price-list-config-label {
+    color: var(--bs-secondary-color);
+    font-size: 0.74rem;
+    font-weight: 650;
+}
+
+.price-list-config-item > strong,
+.price-list-config-channel > strong {
+    color: var(--bs-emphasis-color);
+    font-size: 0.88rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.price-list-config-channel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.price-list-config-channel code {
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.35rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.72rem;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* Status */
+
+.price-list-detail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: fit-content;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.price-list-detail-status-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+}
+
+.price-list-detail-status-active {
+    background: rgba(25, 135, 84, 0.1);
+    color: #198754;
+}
+
+.price-list-detail-status-active .price-list-detail-status-dot {
+    background: #198754;
+}
+
+.price-list-detail-status-inactive {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+}
+
+.price-list-detail-status-inactive .price-list-detail-status-dot {
+    background: var(--bs-secondary-color);
+}
+
+/* Edit form */
+
+.price-list-detail-form-label {
+    margin-block-end: 0.45rem;
+    color: var(--bs-emphasis-color);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.price-list-detail-form-control {
+    min-height: 2.65rem;
+    border-radius: 0.65rem;
+    font-size: 0.875rem;
+}
+
+.price-list-detail-form-control:focus {
+    border-color: var(--price-list-detail-accent);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--price-list-detail-accent) 15%, transparent);
+}
+
+.price-list-detail-code-input {
+    direction: ltr;
+    text-align: start;
+    unicode-bidi: isolate;
+}
+
+/* Edit options */
+
+.price-list-edit-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-block-start: 1.25rem;
+}
+
+.price-list-edit-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.7rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.price-list-edit-option:hover {
+    border-color: color-mix(in srgb, var(--price-list-detail-accent) 45%, var(--bs-border-color));
+    background: var(--bs-tertiary-bg);
+}
+
+.price-list-option-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.65rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--price-list-detail-accent);
+}
+
+.price-list-option-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.price-list-option-copy strong {
+    color: var(--bs-emphasis-color);
+    font-size: 0.83rem;
+    font-weight: 700;
+}
+
+.price-list-option-copy small {
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+}
+
+.price-list-edit-option .form-check {
+    margin: 0;
+    padding: 0;
+}
+
+.price-list-edit-option .form-check-input {
+    float: none;
+    width: 2.5rem;
+    height: 1.3rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.price-list-edit-option .form-check-input:checked {
+    background-color: var(--price-list-detail-accent);
+    border-color: var(--price-list-detail-accent);
+}
+
+.price-list-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 1.25rem;
+}
+
+.price-list-detail-save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.65rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--price-list-detail-accent);
+    border-radius: 0.65rem;
+    background: var(--price-list-detail-accent);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.price-list-detail-save-btn:hover {
+    border-color: var(--price-list-detail-accent);
+    background: var(--price-list-detail-accent);
+    color: #fff;
+    filter: brightness(0.92);
+}
+
+/* Danger zone */
+
+.price-list-danger-zone {
+    padding: 1.25rem;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, #dc3545 3%, var(--bs-body-bg));
+}
+
+.price-list-danger-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-block-end: 1rem;
+}
+
+.price-list-danger-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.7rem;
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.price-list-danger-heading h2 {
+    margin: 0 0 0.2rem;
+    color: #dc3545;
+    font-size: 0.95rem;
+    font-weight: 750;
+}
+
+.price-list-danger-heading p {
+    margin: 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.78rem;
+}
+
+.price-list-danger-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid rgba(220, 53, 69, 0.2);
+}
+
+.price-list-danger-content > div {
+    min-width: 0;
+}
+
+.price-list-danger-content strong {
+    color: var(--bs-emphasis-color);
+    font-size: 0.85rem;
+}
+
+.price-list-danger-content p {
+    margin: 0.25rem 0 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.77rem;
+    line-height: 1.5;
+}
+
+.price-list-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #dc3545;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: #dc3545;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.price-list-delete-btn:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+/* Responsive */
+
+@media (max-width: 767.98px) {
+    .price-list-detail-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .price-list-overview-card {
+        padding: 0.8rem;
+    }
+
+    .price-list-danger-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .price-list-delete-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .price-list-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .price-list-detail-section {
+        padding: 1rem;
+    }
+
+    .price-list-config-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .price-list-edit-actions,
+    .price-list-detail-save-btn {
+        width: 100%;
+    }
+}</style>
+{% endblock %}

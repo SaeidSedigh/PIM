@@ -1,0 +1,146 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Brands_New_PageTitle'|trans }}{% endblock %}
+
+{% block body %}
+
+<div class="content-card w-100" style="max-width: 560px;">
+
+    {# Header #}
+    <div class="mb-4">
+        <h1 class="h4 mb-1">{{ 'Brands_New_Heading'|trans }}</h1>
+        <p class="text-muted small mb-0">
+            {{ 'Brands_New_Subtitle'|trans }}
+        </p>
+    </div>
+
+
+    {# Error Message #}
+    {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ error }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="{{ 'Brands_Close'|trans }}">
+            </button>
+        </div>
+    {% endif %}
+
+
+    {# Form #}
+    <form method="post">
+
+        <input type="hidden"
+               name="_token"
+               value="{{ csrf_token('new-brand') }}">
+
+
+        {# Brand Name #}
+        <div class="mb-3">
+
+            <label for="brand-name" class="form-label fw-semibold">
+                {{ 'Brands_New_FieldName'|trans }}
+            </label>
+
+            <input
+                type="text"
+                id="brand-name"
+                name="name"
+                value="{{ name }}"
+                class="form-control"
+                placeholder="{{ 'Brands_New_FieldNamePlaceholder'|trans }}"
+                required
+                minlength="2"
+                maxlength="255"
+                autofocus
+            >
+
+            <div class="form-text">
+                {{ 'Brands_New_FieldNameHelp'|trans }}
+            </div>
+
+        </div>
+
+
+        {# Manufacturer #}
+        <div class="mb-3">
+
+            <label for="brand-manufacturer" class="form-label fw-semibold">
+                {{ 'Brands_New_FieldManufacturer'|trans }}
+            </label>
+
+            <select
+                id="brand-manufacturer"
+                name="manufacturer_id"
+                class="form-select"
+                required
+            >
+
+                <option value="" disabled {% if not manufacturerId %}selected{% endif %}>
+                    {{ 'Brands_New_SelectManufacturer'|trans }}
+                </option>
+
+                {% for m in manufacturers %}
+                    <option
+                        value="{{ m.id }}"
+                        {% if m.id == manufacturerId %}selected{% endif %}
+                    >
+                        {{ m.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <div class="form-text">
+                {{ 'Brands_New_FieldManufacturerHelp'|trans }}
+            </div>
+
+        </div>
+
+
+        {# Logo URL #}
+        <div class="mb-4">
+
+            <label for="brand-logo" class="form-label fw-semibold">
+                {{ 'Brands_New_FieldLogo'|trans }}
+                <span class="text-muted fw-normal">{{ 'Brands_New_Optional'|trans }}</span>
+            </label>
+
+            <input
+                type="url"
+                id="brand-logo"
+                name="logo_url"
+                value="{{ logoUrl }}"
+                class="form-control"
+                maxlength="2048"
+                placeholder="https://example.com/logo.png"
+            >
+
+            <div class="form-text">
+                {{ 'Brands_New_FieldLogoHelp'|trans }}
+            </div>
+
+        </div>
+
+
+        {# Actions #}
+        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                {{ 'Brands_New_Submit'|trans }}
+            </button>
+
+            <a href="{{ path('panel_brands_index') }}"
+               class="btn btn-outline-secondary">
+                {{ 'Brands_New_Cancel'|trans }}
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

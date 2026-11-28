@@ -1,0 +1,345 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Brands_Show_PageTitle'|trans({'%name%': item.name}) }}{% endblock %}
+
+{% block body %}
+
+<div class="app-main content-card w-100" style="max-width: 760px;">
+
+    {# =========================================
+       HEADER / BRAND IDENTITY
+    ========================================= #}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div class="d-flex align-items-center gap-3 min-w-0">
+
+            {# Brand Logo #}
+            <div class="flex-shrink-0 d-flex align-items-center justify-content-center rounded-3 border bg-light"
+                 style="width: 64px; height: 64px; overflow: hidden;">
+
+                {% if item.logoUrl %}
+                    <img
+                        src="{{ item.logoUrl }}"
+                        alt="{{ 'Brands_LogoAlt'|trans({'%name%': item.name}) }}"
+                        loading="lazy"
+                        style="width: 100%; height: 100%; object-fit: contain;"
+                    >
+                {% else %}
+                    <i class="bi bi-tags text-muted fs-3"></i>
+                {% endif %}
+
+            </div>
+
+            {# Brand Information #}
+            <div class="min-w-0">
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+
+                    <h1 class="h4 mb-0 text-break">
+                        {{ item.name }}
+                    </h1>
+
+                    {% if item.isActive %}
+                        <span class="badge bg-success">{{ 'Brands_StatusActive'|trans }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ 'Brands_StatusInactive'|trans }}</span>
+                    {% endif %}
+
+                </div>
+
+                <a href="{{ path('panel_manufacturers_show', {id: item.manufacturerId}) }}"
+                   class="text-muted small text-decoration-none">
+                    <i class="bi bi-building me-1"></i>
+                    {{ item.manufacturerName }}
+                </a>
+
+            </div>
+
+        </div>
+
+        <a href="{{ path('panel_brands_index') }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            {{ 'Brands_Show_Back'|trans }}
+        </a>
+
+    </div>
+
+
+    {# =========================================
+       FLASH MESSAGES
+    ========================================= #}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ message }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="{{ 'Brands_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            {{ message }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="{{ 'Brands_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+
+    {# =========================================
+       BRAND INFORMATION
+    ========================================= #}
+
+    <div class="mb-4">
+
+        <h2 class="h6 fw-semibold mb-3">
+            <i class="bi bi-info-circle me-2 text-muted"></i>
+            {{ 'Brands_Show_InfoHeading'|trans }}
+        </h2>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-sm-6">
+
+                <div class="border rounded-3 p-3 h-100">
+
+                    <div class="small text-muted mb-1">
+                        {{ 'Brands_New_FieldName'|trans }}
+                    </div>
+
+                    <div class="fw-semibold text-break">
+                        {{ item.name }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-sm-6">
+
+                <div class="border rounded-3 p-3 h-100">
+
+                    <div class="small text-muted mb-1">
+                        {{ 'Brands_New_FieldManufacturer'|trans }}
+                    </div>
+
+                    <div class="fw-semibold text-break">
+                        {{ item.manufacturerName }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-12">
+
+                <div class="border rounded-3 p-3">
+
+                    <div class="small text-muted mb-1">
+                        {{ 'Brands_Show_Created'|trans }}
+                    </div>
+
+                    <div class="fw-semibold">
+                        <i class="bi bi-calendar3 me-1 text-muted"></i>
+                        {{ item.createdAt }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <hr class="my-4">
+
+
+    {# =========================================
+       EDIT BRAND
+    ========================================= #}
+
+    <div class="mb-4">
+
+        <div class="mb-3">
+
+            <h2 class="h5 mb-1">
+                <i class="bi bi-pencil-square me-2 text-muted"></i>
+                {{ 'Brands_Show_EditHeading'|trans }}
+            </h2>
+
+            <p class="text-muted small mb-0">
+                {{ 'Brands_Show_EditSubtitle'|trans }}
+            </p>
+
+        </div>
+
+
+        <form method="post"
+              action="{{ path('panel_brands_update', {id: item.id}) }}">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('update-brand' ~ item.id) }}">
+
+
+            <div class="row g-3">
+
+                {# Name #}
+                <div class="col-12 col-md-6">
+
+                    <label for="brand-name" class="form-label fw-semibold">
+                        {{ 'Brands_New_FieldName'|trans }}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="brand-name"
+                        name="name"
+                        value="{{ item.name }}"
+                        class="form-control"
+                        required
+                        minlength="2"
+                        maxlength="255"
+                    >
+
+                </div>
+
+
+                {# Manufacturer #}
+                <div class="col-12 col-md-6">
+
+                    <label for="brand-manufacturer" class="form-label fw-semibold">
+                        {{ 'Brands_New_FieldManufacturer'|trans }}
+                    </label>
+
+                    <select
+                        id="brand-manufacturer"
+                        name="manufacturer_id"
+                        class="form-select"
+                        required
+                    >
+
+                        {% for m in manufacturers %}
+                            <option
+                                value="{{ m.id }}"
+                                {% if m.id == item.manufacturerId %}selected{% endif %}
+                            >
+                                {{ m.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                {# Logo URL #}
+                <div class="col-12">
+
+                    <label for="brand-logo" class="form-label fw-semibold">
+                        {{ 'Brands_New_FieldLogo'|trans }}
+                        <span class="text-muted fw-normal">{{ 'Brands_New_Optional'|trans }}</span>
+                    </label>
+
+                    <input
+                        type="url"
+                        id="brand-logo"
+                        name="logo_url"
+                        value="{{ item.logoUrl ?? '' }}"
+                        class="form-control"
+                        maxlength="2048"
+                        placeholder="https://example.com/logo.png"
+                    >
+
+                    <div class="form-text">
+                        {{ 'Brands_Show_LogoHelp'|trans }}
+                    </div>
+
+                </div>
+
+
+                {# Save #}
+                <div class="col-12 d-flex justify-content-end pt-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {{ 'Brands_Show_Save'|trans }}
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <hr class="my-4">
+
+
+    {# =========================================
+       BRAND STATUS
+    ========================================= #}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+        <div>
+
+            <h2 class="h6 fw-semibold mb-1">
+                <i class="bi bi-toggle-on me-2 text-muted"></i>
+                {{ 'Brands_Show_StatusHeading'|trans }}
+            </h2>
+
+            <p class="small text-muted mb-0">
+                {% if item.isActive %}
+                    {{ 'Brands_Show_StatusActiveText'|trans }}
+                {% else %}
+                    {{ 'Brands_Show_StatusInactiveText'|trans }}
+                {% endif %}
+            </p>
+
+        </div>
+
+
+        <form method="post"
+              action="{{ path('panel_brands_toggle', {id: item.id}) }}">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('toggle-brand' ~ item.id) }}">
+
+            <input type="hidden"
+                   name="activate"
+                   value="{{ item.isActive ? '0' : '1' }}">
+
+            <button type="submit"
+                    class="btn btn-outline-{{ item.isActive ? 'warning' : 'success' }}">
+
+                {% if item.isActive %}
+                    <i class="bi bi-pause-circle me-1"></i>
+                    {{ 'Brands_Show_Deactivate'|trans }}
+                {% else %}
+                    <i class="bi bi-play-circle me-1"></i>
+                    {{ 'Brands_Show_Activate'|trans }}
+                {% endif %}
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

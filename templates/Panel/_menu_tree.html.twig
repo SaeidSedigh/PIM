@@ -1,0 +1,33 @@
+{% set current_route = app.request.attributes.get('_route') %}
+{% for item in items %}
+    {% set has_children = item.children is not empty %}
+    {% set active = panel_menu_is_active(item, current_route) %}
+    {% set href = item.href ?? (item.route is not null ? path(item.route, item.routeParams) : '#') %}
+
+    <a href="{{ href }}"
+       class="sidebar-nav-link{% if active %} active{% endif %}{% if has_children %} has-children{% endif %}"
+       data-menu-id="{{ item.id }}"
+       {% if has_children %}
+           data-bs-toggle="collapse"
+           data-bs-target="#menu-{{ item.id }}"
+           role="button"
+           aria-expanded="{{ active ? 'true' : 'false' }}"
+       {% endif %}
+       {% for k, v in item.extra %}data-{{ k }}="{{ v }}"{% endfor %}>
+        <div class="nav-icon-text">
+            {{ panel_icon(item.icon) }}
+            <span>{{ item.label }}</span>
+        </div>
+        {% if has_children %}
+            <span class="menu-caret">▾</span>
+        {% elseif item.badge %}
+            <span class="menu-badge bg-{{ item.badgeColor }}">{{ item.badge }}</span>
+        {% endif %}
+    </a>
+
+    {% if has_children %}
+        <div class="collapse menu-children{% if active %} show{% endif %}" id="menu-{{ item.id }}">
+            {% include 'panel/_menu_tree.html.twig' with { items: item.children } %}
+        </div>
+    {% endif %}
+{% endfor %}

@@ -1,0 +1,70 @@
+<h2 class="h6 mt-4">Channels</h2>
+
+{% if availableChannels is empty %}
+    <div class="alert alert-warning small">
+        No active channels yet. Create one at <a href="{{ path('panel_channels_new') }}">/system/panel/channels/new</a>.
+    </div>
+{% else %}
+    <table class="table table-sm align-middle">
+        <thead><tr>
+            <th>Channel</th><th>Type</th><th>Status</th><th>Last synced</th><th class="text-end">Actions</th>
+        </tr></thead>
+        {% set stateMap = channelStates|reduce(
+            (carry, s) => carry|merge({ ('ch_' ~ s.channelId): s }),
+            {}
+        ) %}
+        <tbody>
+        
+        {% for ch in availableChannels %}
+            {% set st = stateMap['ch_' ~ ch.id] ?? null %}
+            <tr>
+                <td>
+                    <strong>{{ ch.name }}</strong>
+                    <code class="small text-muted">{{ ch.code }}</code>
+                </td>
+                <td><span class="badge {{ ch.typeBadgeClass }}">{{ ch.typeLabel }}</span></td>
+                <td>
+                    {% if st %}
+                        <span class="badge {{ st.syncStatusBadgeClass }}">{{ st.syncStatusLabel }}</span>
+                        
+                    {% else %}
+                        <span class="badge bg-light text-dark border">Not published</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if st and st.lastSyncedAt %}
+                        <small>{{ st.lastSyncedAt|date('Y-m-d H:i') }}</small>
+                    {% else %}—{% endif %}
+                </td>
+                <td class="text-end">
+                    {% if product.status == 'PUBLISHED' %}
+                        {% if not st %}
+                            <form method="post" action="{{ path('panel_products_channels_publish', {pid: product.id, channelId: ch.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('publish-channel' ~ product.id ~ '-' ~ ch.id) }}">
+                                <button class="btn btn-sm btn-primary">Publish</button>
+                            </form>
+                        {% else %}
+                            {% if st.syncStatus in ['FAILED', 'DRIFTED'] %}
+                                <form method="post" action="{{ path('panel_products_channels_publish', {pid: product.id, channelId: ch.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('publish-channel' ~ product.id ~ '-' ~ ch.id) }}">
+                                    <button class="btn btn-sm btn-warning">Retry</button>
+                                </form>
+                            {% endif %}
+                            <form method="post" action="{{ path('panel_products_channels_unpublish', {pid: product.id, channelId: ch.id}) }}" class="d-inline"
+                                onsubmit="return confirm('Unpublish this product from this channel?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('unpublish-channel' ~ product.id ~ '-' ~ ch.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Unpublish</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <small class="text-muted">Publish product first</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% if st and st.lastError %}
+                <tr><td colspan="5" class="small text-danger pt-0"><strong>Error:</strong> {{ st.lastError }}</td></tr>
+            {% endif %}
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}

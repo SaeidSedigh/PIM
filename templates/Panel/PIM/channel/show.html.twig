@@ -1,0 +1,309 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Channels_Show_PageTitle'|trans({'%name%': item.name}) }}{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100 channel-detail-page">
+
+    {# Header #}
+    <div class="channel-detail-header">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="channel-detail-main-icon">
+                <i class="bi bi-shop"></i>
+            </div>
+
+            <div class="min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="h4 mb-0">{{ item.name }}</h1>
+
+                    {% if item.isActive %}
+                        <span class="channel-status channel-status-active">
+                            <span class="channel-status-dot"></span>
+                            {{ 'Channels_StatusActive'|trans }}
+                        </span>
+                    {% else %}
+                        <span class="channel-status channel-status-inactive">
+                            <span class="channel-status-dot"></span>
+                            {{ 'Channels_StatusInactive'|trans }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <code class="channel-detail-code">{{ item.code }}</code>
+                    <span class="badge channel-type-badge {{ item.typeBadgeClass }}">
+                        {{ item.typeLabel }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <a href="{{ path('panel_channels_index') }}"
+           class="btn btn-outline-secondary channel-back-btn">
+            <i class="bi bi-arrow-left me-1"></i>
+            {{ 'Channels_Show_Back'|trans }}
+        </a>
+    </div>
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Channels_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Channels_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {# Publishing overview #}
+    <section class="channel-detail-section">
+        <div class="channel-section-heading">
+            <div>
+                <h2 class="h6 mb-1">{{ 'Channels_Overview'|trans }}</h2>
+                <p class="text-muted small mb-0">
+                    {{ 'Channels_Show_OverviewSubtitle'|trans }}
+                </p>
+            </div>
+            <span class="channel-section-icon">
+                <i class="bi bi-activity"></i>
+            </span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="channel-metric-card">
+                    <div class="channel-metric-icon channel-metric-neutral">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="channel-metric-label">{{ 'Channels_Show_TotalProducts'|trans }}</div>
+                    <div class="channel-metric-value">{{ item.productCount }}</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="channel-metric-card">
+                    <div class="channel-metric-icon channel-metric-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="channel-metric-label">{{ 'Channels_Synced'|trans }}</div>
+                    <div class="channel-metric-value">{{ item.syncedCount }}</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="channel-metric-card">
+                    <div class="channel-metric-icon channel-metric-pending">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="channel-metric-label">{{ 'Channels_Pending'|trans }}</div>
+                    <div class="channel-metric-value">{{ item.pendingCount }}</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="channel-metric-card">
+                    <div class="channel-metric-icon channel-metric-failed">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="channel-metric-label">{{ 'Channels_Failed'|trans }}</div>
+                    <div class="channel-metric-value">{{ item.failedCount }}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Channel information #}
+    <section class="channel-detail-section">
+        <div class="channel-section-heading">
+            <div>
+                <h2 class="h6 mb-1">{{ 'Channels_Show_InfoHeading'|trans }}</h2>
+                <p class="text-muted small mb-0">
+                    {{ 'Channels_Show_InfoSubtitle'|trans }}
+                </p>
+            </div>
+            <span class="channel-section-icon">
+                <i class="bi bi-info-circle"></i>
+            </span>
+        </div>
+
+        <div class="channel-info-card">
+            <div class="channel-info-label">
+                <i class="bi bi-link-45deg me-1"></i>
+                {{ 'Channels_New_FieldBaseUrl'|trans }}
+            </div>
+
+            {% if item.baseUrl %}
+                <a href="{{ item.baseUrl }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="channel-info-url">
+                    {{ item.baseUrl }}
+                    <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+            {% else %}
+                <span class="text-muted">{{ 'Channels_Show_NoBaseUrl'|trans }}</span>
+            {% endif %}
+        </div>
+    </section>
+
+    {# Edit form #}
+    <section class="channel-detail-section">
+        <div class="channel-section-heading">
+            <div>
+                <h2 class="h6 mb-1">{{ 'Channels_Show_ConfigHeading'|trans }}</h2>
+                <p class="text-muted small mb-0">
+                    {{ 'Channels_Show_ConfigSubtitle'|trans }}
+                </p>
+            </div>
+            <span class="channel-section-icon">
+                <i class="bi bi-sliders"></i>
+            </span>
+        </div>
+
+        <form method="post"
+              action="{{ path('panel_channels_update', {id: item.id}) }}"
+              class="row g-3">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('update-channel' ~ item.id) }}">
+
+            <div class="col-md-6">
+                <label for="channel_name" class="form-label channel-form-label">
+                    {{ 'Channels_Show_FieldName'|trans }} <span class="text-danger">*</span>
+                </label>
+                <input
+                    id="channel_name"
+                    name="name"
+                    value="{{ item.name }}"
+                    class="form-control"
+                    placeholder="{{ 'Channels_Show_FieldNamePlaceholder'|trans }}"
+                    required
+                >
+                <div class="form-text">{{ 'Channels_Show_FieldNameHelp'|trans }}</div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="channel_type" class="form-label channel-form-label">
+                    {{ 'Channels_Show_FieldType'|trans }}
+                </label>
+                <select id="channel_type" name="type" class="form-select">
+                    {% for t in types %}
+                        <option value="{{ t.value }}"
+                            {% if t.value == item.type %}selected{% endif %}>
+                            {{ t.label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">{{ 'Channels_Show_FieldTypeHelp'|trans }}</div>
+            </div>
+
+            <div class="col-md-8">
+                <label for="channel_base_url" class="form-label channel-form-label">
+                    {{ 'Channels_New_FieldBaseUrl'|trans }}
+                </label>
+                <input
+                    id="channel_base_url"
+                    name="base_url"
+                    type="url"
+                    value="{{ item.baseUrl ?? '' }}"
+                    class="form-control"
+                    maxlength="500"
+                    placeholder="https://example.com"
+                    dir="ltr"
+                >
+                <div class="form-text">{{ 'Channels_Show_FieldBaseUrlHelp'|trans }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="channel_sort_order" class="form-label channel-form-label">
+                    {{ 'Channels_New_FieldSortOrder'|trans }}
+                </label>
+                <input
+                    id="channel_sort_order"
+                    name="sort_order"
+                    type="number"
+                    value="{{ item.sortOrder }}"
+                    class="form-control"
+                >
+                <div class="form-text">{{ 'Channels_Show_FieldSortOrderHelp'|trans }}</div>
+            </div>
+
+            <div class="col-12">
+                <div class="channel-active-setting">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="channel-active-icon">
+                            <i class="bi bi-power"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold">{{ 'Channels_Show_ActiveLabel'|trans }}</div>
+                            <div class="small text-muted">
+                                {{ 'Channels_Show_ActiveHelp'|trans }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-0">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            name="is_active"
+                            value="1"
+                            id="is_active"
+                            {% if item.isActive %}checked{% endif %}
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="channel-form-actions">
+                    <button type="submit" class="btn btn-primary channel-save-btn">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {{ 'Channels_Show_Save'|trans }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    {# Danger zone #}
+    <section class="channel-danger-zone">
+        <div class="d-flex align-items-start gap-3">
+            <div class="channel-danger-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+
+            <div class="flex-grow-1">
+                <h2 class="h6 mb-1">{{ 'Channels_Show_DeleteHeading'|trans }}</h2>
+                <p class="small text-muted mb-3">
+                    {{ 'Channels_Show_DeleteText'|trans }}
+                </p>
+
+                <form method="post"
+                      action="{{ path('panel_channels_delete', {id: item.id}) }}"
+                      onsubmit="return confirm('{{ 'Channels_Show_DeleteConfirm'|trans|e('js') }}');">
+
+                    <input type="hidden"
+                           name="_token"
+                           value="{{ csrf_token('delete-channel' ~ item.id) }}">
+
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash3 me-1"></i>
+                        {{ 'Channels_Show_DeleteButton'|trans }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

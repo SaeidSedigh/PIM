@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'Channels_New_PageTitle'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:640px;width:100%;">
+    <h1 class="h4 mb-3">{{ 'Channels_New_Heading'|trans }}</h1>
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-channel') }}">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label class="form-label">{{ 'Channels_New_FieldCode'|trans }}</label>
+                <input name="code" value="{{ form.code }}" class="form-control" required maxlength="50" placeholder="{{ 'Channels_New_FieldCodePlaceholder'|trans }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ 'Channels_New_FieldName'|trans }}</label>
+                <input name="name" value="{{ form.name }}" class="form-control" required maxlength="255" placeholder="{{ 'Channels_New_FieldNamePlaceholder'|trans }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ 'Channels_New_FieldType'|trans }}</label>
+                <select name="type" class="form-select">
+                    {% for t in types %}
+                        <option value="{{ t.value }}" {% if t.value == form.type %}selected{% endif %}>{{ t.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ 'Channels_New_FieldBaseUrl'|trans }}</label>
+                <input name="base_url" value="{{ form.base_url }}" class="form-control" maxlength="500" placeholder="https://amazon.de">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">{{ 'Channels_New_FieldSortOrder'|trans }}</label>
+                <input name="sort_order" type="number" value="{{ form.sort_order }}" class="form-control">
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary" style="background:var(--accent);border:none;">{{ 'Channels_New_Submit'|trans }}</button>
+            <a href="{{ path('panel_channels_index') }}" class="btn btn-outline-secondary">{{ 'Channels_New_Cancel'|trans }}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

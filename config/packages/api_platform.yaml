@@ -1,0 +1,29 @@
+api_platform:
+    title: 'PIM API'
+    version: '1.0.0'
+
+    defaults:
+        stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
+        security: "is_granted('IS_AUTHENTICATED_FULLY')"
+        pagination_items_per_page: 20
+
+    graphql:
+        enabled: true
+        introspection:
+            enabled: '%kernel.debug%'
+        graphiql:
+            enabled: '%kernel.debug%'
+        default_ide: graphiql
+        nesting_separator: _
+
+    mapping:
+        paths:
+            - '%kernel.project_dir%/src/Domain'
+
+    doctrine:
+        enabled: true          # ← replaces "orm: enabled"
+
+    eager_loading:
+        force_eager: false

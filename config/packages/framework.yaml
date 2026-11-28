@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../schema.json
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Note that the session will be started ONLY if you read or write from it.
+    session: true
+    
+    default_locale: en
+    translator:
+        fallbacks: ['en']
+        paths:
+            - '%kernel.project_dir%/config/translations'
+    #esi: true
+    #fragments: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
+        default_locale: en
+        translator:
+            fallbacks: ['en']
+            paths:
+                - '%kernel.project_dir%/config/translations'

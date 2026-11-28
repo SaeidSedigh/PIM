@@ -1,0 +1,223 @@
+<h2 class="h6 mt-4">ETIM classification</h2>
+
+{% if etimClasses is empty %}
+    <p class="text-muted small">No ETIM classes attached. ETIM is required for B2B/electrical trade; attach a class below.</p>
+{% else %}
+    {% for c in etimClasses %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <strong>{{ c.classDescription }}</strong>
+                    <code class="small text-muted ms-2">{{ c.classCode }}</code>
+                    <span class="badge {{ c.classTypeBadgeClass }} ms-2">{{ c.classTypeLabel }}</span>
+                    <br>
+                    <small class="text-muted">
+                        Group <code>{{ c.groupCode }}</code>
+                        {% if c.groupDescription %}— {{ c.groupDescription }}{% endif %}
+                        · Release {{ c.release }} · v{{ c.classVersion }}
+                    </small>
+                </div>
+                <div class="text-end">
+                    {% if c.featureCount > 0 %}
+                        {% set pct = (c.completeness * 100)|round(0, 'floor') %}
+                        {% if c.completeness >= 1 %}
+                            <span class="badge bg-success">{{ c.filledCount }}/{{ c.featureCount }} complete</span>
+                        {% elseif c.completeness >= 0.5 %}
+                            <span class="badge bg-warning text-dark">{{ c.filledCount }}/{{ c.featureCount }} complete</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ c.filledCount }}/{{ c.featureCount }} complete</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary">No features</span>
+                    {% endif %}
+                    <div class="mt-2">
+                        <form method="post"
+                              action="{{ path('panel_products_etim_detach', {pid: product.id, cid: c.id}) }}"
+                              onsubmit="return confirm('Detach this ETIM class and lose all feature values?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('etim-detach' ~ c.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Detach</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% if c.features is not empty %}
+                <table class="table table-sm align-middle">
+                    <thead><tr>
+                        <th>Code</th>
+                        <th>Feature</th>
+                        <th>Type</th>
+                        <th>Value</th>
+                        <th class="text-end"></th>
+                    </tr></thead>
+                    <tbody>
+                    {% for f in c.features %}
+                        <tr>
+                            <td><code class="small">{{ f.code }}</code></td>
+                            <td>
+                                {{ f.description }}
+                                {% if f.unitCode %}<small class="text-muted">({{ f.unitCode }}{% if f.unitAbbreviation %} · {{ f.unitAbbreviation }}{% endif %})</small>{% endif %}
+                            </td>
+                            <td><small>{{ f.typeLabel }}</small></td>
+                            <td>
+                                <form method="post"
+                                      action="{{ path('panel_products_etim_feature_fill', {pid: product.id, fid: f.id}) }}"
+                                      class="d-flex gap-1 align-items-center">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('etim-fill' ~ f.id) }}">
+
+                                    {% if f.type == 'A' %}
+                                        <input name="value" value="{{ f.value ?? '' }}" class="form-control form-control-sm" style="width:180px;">
+                                    {% elseif f.type == 'N' %}
+                                        <input name="value" type="number" step="any" value="{{ f.value ?? '' }}" class="form-control form-control-sm" style="width:120px;">
+                                    {% elseif f.type == 'L' %}
+                                        <select name="value_bool" class="form-select form-select-sm" style="width:100px;">
+                                            <option value="">—</option>
+                                            <option value="1" {% if f.value is same as(true) %}selected{% endif %}>Yes</option>
+                                            <option value="0" {% if f.value is same as(false) %}selected{% endif %}>No</option>
+                                        </select>
+                                    {% elseif f.type == 'R' %}
+                                        <input name="value_min" type="number" step="any" value="{{ f.value.min ?? '' }}" class="form-control form-control-sm" style="width:90px;" placeholder="min">
+                                        <input name="value_max" type="number" step="any" value="{{ f.value.max ?? '' }}" class="form-control form-control-sm" style="width:90px;" placeholder="max">
+                                    {% elseif f.type == 'C' %}
+                                        {% if f.codedValues is not empty %}
+                                            <select name="value" class="form-select form-select-sm" style="width:180px;">
+                                                <option value="">—</option>
+                                                {% for cv in f.codedValues %}
+                                                    <option value="{{ cv.code }}" {% if f.value == cv.code %}selected{% endif %}>{{ cv.description }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        {% else %}
+                                            <input name="value" value="{{ f.value ?? '' }}" class="form-control form-control-sm" style="width:180px;" placeholder="code">
+                                        {% endif %}
+                                    {% elseif f.type == 'M' %}
+                                        {% if f.codedValues is not empty %}
+                                            <select name="value_multi[]" multiple class="form-select form-select-sm" style="width:180px;" size="3">
+                                                {% for cv in f.codedValues %}
+                                                    <option value="{{ cv.code }}" {% if cv.code in (f.value ?? []) %}selected{% endif %}>{{ cv.description }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        {% else %}
+                                            <input name="value_multi_text" class="form-control form-control-sm" style="width:180px;" placeholder="comma-separated codes" disabled>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    <div class="form-check ms-1">
+                                        <input class="form-check-input" type="checkbox" name="not_applicable" value="1"
+                                               id="na_{{ f.id }}" {% if f.isNotApplicable %}checked{% endif %}>
+                                        <label class="form-check-label small" for="na_{{ f.id }}">N/A</label>
+                                    </div>
+
+                                    <button class="btn btn-sm btn-outline-primary">Save</button>
+                                </form>
+                                {% if f.isFilled and not f.isNotApplicable %}
+                                    <small class="text-success">· {{ f.rawDisplay }}</small>
+                                {% elseif f.isNotApplicable %}
+                                    <small class="text-muted">· N/A</small>
+                                {% else %}
+                                    <small class="text-danger">· unfilled</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form method="post"
+                                      action="{{ path('panel_products_etim_feature_delete', {pid: product.id, fid: f.id}) }}"
+                                      onsubmit="return confirm('Delete this feature from the class?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('etim-delete-feature' ~ f.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger">✕</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            <details>
+                <summary class="text-muted small" style="cursor:pointer;">Add feature to this class</summary>
+                <form method="post" action="{{ path('panel_products_etim_feature_add', {pid: product.id, cid: c.id}) }}" class="row g-2 mt-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('etim-add-feature' ~ c.id) }}">
+                    <div class="col-md-2">
+                        <label class="form-label small">Code *</label>
+                        <input name="feature_code" class="form-control form-control-sm" required placeholder="EF000039">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Description *</label>
+                        <input name="feature_description" class="form-control form-control-sm" required placeholder="Voltage">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Type *</label>
+                        <select name="feature_type" class="form-select form-select-sm">
+                            <option value="A">Text</option>
+                            <option value="N">Number</option>
+                            <option value="L">Yes / No</option>
+                            <option value="R">Range</option>
+                            <option value="C">Coded</option>
+                            <option value="M">Multi-select</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small">Unit</label>
+                        <input name="unit_code" class="form-control form-control-sm" maxlength="20">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small">Order</label>
+                        <input name="sort_order" type="number" class="form-control form-control-sm" value="0">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button class="btn btn-sm btn-primary w-100" style="background:var(--accent);border:none;">Add feature</button>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Unit description (if unit)</label>
+                        <input name="unit_description" class="form-control form-control-sm" placeholder="Volt">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Unit symbol</label>
+                        <input name="unit_abbreviation" class="form-control form-control-sm" maxlength="20" placeholder="V">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">Coded values (one per line — <code>CODE=Label</code>)</label>
+                        <textarea name="coded_values" class="form-control form-control-sm" rows="3" placeholder="PC=Personal computer&#10;PS5=PlayStation 5"></textarea>
+                    </div>
+                </form>
+            </details>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<h3 class="h6 mt-3">Attach an ETIM class</h3>
+<form method="post" action="{{ path('panel_products_etim_attach', {pid: product.id}) }}" class="row g-2">
+    <input type="hidden" name="_token" value="{{ csrf_token('etim-attach' ~ product.id) }}">
+    <div class="col-md-2">
+        <label class="form-label small">Class code *</label>
+        <input name="class_code" class="form-control form-control-sm" required placeholder="EC000043">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label small">Class description *</label>
+        <input name="class_description" class="form-control form-control-sm" required placeholder="Desktop computer">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Type</label>
+        <select name="class_type" class="form-select form-select-sm">
+            <option value="REGULAR">Regular</option>
+            <option value="MODELLING">Modelling</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Release *</label>
+        <input name="release" class="form-control form-control-sm" required placeholder="9.0">
+    </div>
+    <div class="col-md-1">
+        <label class="form-label small">Version</label>
+        <input name="class_version" type="number" min="1" value="1" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-1">
+        <label class="form-label small">Group code</label>
+        <input name="group_code" class="form-control form-control-sm" placeholder="EG000017">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label small">Group description</label>
+        <input name="group_description" class="form-control form-control-sm" placeholder="Computer equipment">
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button class="btn btn-sm btn-primary w-100" style="background:var(--accent);border:none;">Attach class</button>
+    </div>
+</form>

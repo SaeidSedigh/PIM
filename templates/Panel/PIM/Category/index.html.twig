@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Categories_Title'|trans }}{% endblock %}
+{% block user_role %}Workstation{% endblock %}
+
+{% block body %}
+
+<div class="app-main content-card w-100">
+
+    {# =========================================
+       PAGE HEADER
+    ========================================= #}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="h4 mb-1">
+                <i class="bi bi-diagram-3 me-2 text-muted"></i>
+                {{ 'Categories_Title'|trans }}
+            </h1>
+
+            <p class="text-muted small mb-0">
+                {{ 'Categories_Subtitle'|trans }}
+            </p>
+        </div>
+
+        <a href="{{ path('panel_categories_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            {{ 'Categories_New'|trans }}
+        </a>
+
+    </div>
+
+
+    {# =========================================
+       FLASH MESSAGES
+    ========================================= #}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Categories_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Categories_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+
+    {# =========================================
+       TREE HEADER
+    ========================================= #}
+
+    {% if tree is empty %}
+
+        <div class="text-center py-5">
+
+            <div class="mb-3">
+                <i class="bi bi-diagram-3 text-muted" style="font-size: 3rem;"></i>
+            </div>
+
+            <h5>{{ 'Categories_EmptyTitle'|trans }}</h5>
+
+            <p class="text-muted mb-3">
+                {{ 'Categories_EmptyText'|trans }}
+            </p>
+
+            <a href="{{ path('panel_categories_new') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                {{ 'Categories_CreateFirst'|trans }}
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="category-tree-wrapper">
+
+            {# Tree toolbar #}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge text-bg-light border">
+                        <i class="bi bi-folder2-open me-1"></i>
+                        {{ 'Categories_TreeHeading'|trans }}
+                    </span>
+                </div>
+
+                <div class="small text-muted">
+                    <i class="bi bi-diagram-2 me-1"></i>
+                    {{ 'Categories_TreeDescription'|trans }}
+                </div>
+
+            </div>
+
+
+            {# Category Tree #}
+            <ul class="category-tree list-unstyled mb-0">
+
+                {% for node in tree %}
+                    {% include 'panel/pim/category/_tree_node.html.twig' with {
+                        node: node
+                    } %}
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

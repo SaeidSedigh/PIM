@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'Manufacturers_New_PageTitle'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card" style="max-width:520px;width:100%;">
+    <h1 class="h4 mb-3">{{ 'Manufacturers_New_Heading'|trans }}</h1>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-manufacturer') }}">
+        <div class="mb-3">
+            <label class="form-label">{{ 'Manufacturers_New_FieldName'|trans }}</label>
+            <input name="name" value="{{ name }}" class="form-control" required minlength="2" maxlength="255">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">{{ 'Manufacturers_New_FieldCountryCode'|trans }} <small class="text-muted">{{ 'Manufacturers_New_FieldCountryCodeOptional'|trans }}</small></label>
+            <input name="country_code" value="{{ countryCode }}" class="form-control" maxlength="2" pattern="[A-Za-z]{2}" placeholder="{{ 'Manufacturers_New_FieldCountryCodePlaceholder'|trans }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">{{ 'Manufacturers_New_FieldExternalId'|trans }} <small class="text-muted">{{ 'Manufacturers_New_FieldExternalIdOptional'|trans }}</small></label>
+            <input name="external_id" value="{{ externalId }}" class="form-control" maxlength="100">
+        </div>
+        <button class="btn btn-primary" style="background:var(--accent);border:none;">{{ 'Manufacturers_New_Submit'|trans }}</button>
+        <a href="{{ path('panel_manufacturers_index') }}" class="btn btn-outline-secondary">{{ 'Manufacturers_New_Cancel'|trans }}</a>
+    </form>
+</div>
+{% endblock %}

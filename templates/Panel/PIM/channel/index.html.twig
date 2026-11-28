@@ -1,0 +1,184 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Channels_Title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100">
+
+    {# Page header #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="channel-page-icon">
+                    <i class="bi bi-broadcast"></i>
+                </span>
+                <h1 class="h4 mb-0">{{ 'Channels_Heading'|trans }}</h1>
+            </div>
+            <p class="text-muted small mb-0">
+                {{ 'Channels_Subtitle'|trans }}
+            </p>
+        </div>
+
+        <a href="{{ path('panel_channels_new') }}" class="btn btn-primary channel-create-btn">
+            <i class="bi bi-plus-lg me-1"></i>
+            {{ 'Channels_New'|trans }}
+        </a>
+    </div>
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Channels_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Channels_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% if items is empty %}
+
+        {# Empty state #}
+        <div class="channel-empty-state">
+            <div class="channel-empty-icon">
+                <i class="bi bi-broadcast-pin"></i>
+            </div>
+            <h2 class="h5 mb-2">{{ 'Channels_EmptyTitle'|trans }}</h2>
+            <p class="text-muted mb-4">
+                {{ 'Channels_EmptyText'|trans }}
+            </p>
+            <a href="{{ path('panel_channels_new') }}" class="btn btn-primary channel-create-btn">
+                <i class="bi bi-plus-lg me-1"></i>
+                {{ 'Channels_CreateFirst'|trans }}
+            </a>
+        </div>
+
+    {% else %}
+
+        {# Channel count #}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <span class="fw-semibold">{{ 'Channels_YourChannels'|trans }}</span>
+                <span class="badge channel-count-badge ms-1">{{ items|length }}</span>
+            </div>
+            <span class="small text-muted">
+                <i class="bi bi-arrow-repeat me-1"></i>
+                {{ 'Channels_Overview'|trans }}
+            </span>
+        </div>
+
+        {# Channels table #}
+        <div class="table-responsive channel-table-wrapper">
+            <table class="table align-middle channel-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'Channels_ColChannel'|trans }}</th>
+                        <th>{{ 'Channels_ColType'|trans }}</th>
+                        <th>{{ 'Channels_ColStatus'|trans }}</th>
+                        <th class="text-end">{{ 'Channels_ColProducts'|trans }}</th>
+                        <th>{{ 'Channels_ColSynchronization'|trans }}</th>
+                        <th class="text-end"> </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in items %}
+                        <tr>
+                            {# Channel identity #}
+                            <td class="channel-identity-cell">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="channel-row-icon">
+                                        <i class="bi bi-shop"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold channel-name">
+                                            {{ c.name }}
+                                        </div>
+                                        <code class="channel-code">{{ c.code }}</code>
+
+                                        {% if c.baseUrl %}
+                                            <div class="channel-url text-muted">
+                                                <i class="bi bi-link-45deg me-1"></i>
+                                                {{ c.baseUrl }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            {# Channel type #}
+                            <td>
+                                <span class="badge channel-type-badge {{ c.typeBadgeClass }}">
+                                    {{ c.typeLabel }}
+                                </span>
+                            </td>
+
+                            {# Active status #}
+                            <td>
+                                {% if c.isActive %}
+                                    <span class="channel-status channel-status-active">
+                                        <span class="channel-status-dot"></span>
+                                        {{ 'Channels_StatusActive'|trans }}
+                                    </span>
+                                {% else %}
+                                    <span class="channel-status channel-status-inactive">
+                                        <span class="channel-status-dot"></span>
+                                        {{ 'Channels_StatusInactive'|trans }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            {# Product count #}
+                            <td class="text-end">
+                                <span class="channel-product-count">
+                                    {{ c.productCount }}
+                                </span>
+                            </td>
+
+                            {# Synchronization breakdown #}
+                            <td>
+                                {% if c.productCount > 0 %}
+                                    <div class="channel-sync-summary">
+                                        <span class="channel-sync-item channel-sync-success"
+                                              title="{{ 'Channels_Synced'|trans }}">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            {{ c.syncedCount }}
+                                        </span>
+                                        <span class="channel-sync-item channel-sync-pending"
+                                              title="{{ 'Channels_Pending'|trans }}">
+                                            <i class="bi bi-clock-fill"></i>
+                                            {{ c.pendingCount }}
+                                        </span>
+                                        <span class="channel-sync-item channel-sync-failed"
+                                              title="{{ 'Channels_Failed'|trans }}">
+                                            <i class="bi bi-exclamation-circle-fill"></i>
+                                            {{ c.failedCount }}
+                                        </span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted small">{{ 'Channels_NoProductsPublished'|trans }}</span>
+                                {% endif %}
+                            </td>
+
+                            {# Action #}
+                            <td class="text-end">
+                                <a href="{{ path('panel_channels_show', {id: c.id}) }}"
+                                   class="btn btn-sm btn-outline-secondary channel-open-btn">
+                                    {{ 'Channels_Open'|trans }}
+                                    <i class="bi bi-arrow-up-right ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}

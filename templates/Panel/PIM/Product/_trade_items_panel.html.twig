@@ -1,0 +1,41 @@
+<h2 class="h6 mt-4">Trade items (orderable SKUs)</h2>
+
+{% if tradeItems is empty %}
+    <p class="text-muted small">No trade items yet. Trade items are the orderable SKUs derived from this product.</p>
+{% else %}
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Title</th>
+                <th>GTIN</th>
+                <th>Status</th>
+                <th>Orderable</th>
+                <th>Weight</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for t in tradeItems %}
+            <tr>
+                <td><code class="small">{{ t.code }}</code></td>
+                <td>{{ t.title }}</td>
+                <td><code class="small">{{ t.gtin ?? '—' }}</code></td>
+                <td><span class="badge {{ t.statusBadgeClass }}">{{ t.statusLabel }}</span></td>
+                <td>
+                    {% if t.isCurrentlyOrderable %}<span class="badge bg-success">Yes</span>
+                    {% elseif t.isOrderable %}<span class="badge bg-warning text-dark">No</span>
+                    {% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}
+                </td>
+                <td>{{ t.weight ? t.weight ~ ' ' ~ (t.weightUom ?? '') : '—' }}</td>
+                <td class="text-end">
+                    <a href="{{ path('panel_trade_items_show', {pid: product.id, id: t.id}) }}" class="btn btn-sm btn-outline-secondary">Open</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+<a href="{{ path('panel_trade_items_new', {pid: product.id}) }}" class="btn btn-sm btn-primary mt-2"
+   style="background:var(--accent);border:none;">+ New trade item</a>

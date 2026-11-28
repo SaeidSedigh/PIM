@@ -1,0 +1,784 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'CustomClasses_Show_PageTitle'|trans({'%name%': detail.class.name}) }}{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100 custom-class-detail-page">
+
+    {# =========================================
+       Header
+       ========================================= #}
+    <div class="custom-class-detail-header">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="custom-class-detail-main-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+            <div class="min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="h4 mb-0">{{ detail.class.name }}</h1>
+
+                    {% if detail.class.isDeprecated %}
+                        <span class="custom-class-detail-status custom-class-detail-status-deprecated">
+                            <i class="bi bi-archive"></i>
+                            {{ 'CustomClasses_StatusDeprecated'|trans }}
+                        </span>
+                    {% else %}
+                        <span class="custom-class-detail-status custom-class-detail-status-active">
+                            <span class="custom-class-detail-status-dot"></span>
+                            {{ 'CustomClasses_StatusActive'|trans }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <code class="custom-class-detail-code">{{ detail.class.code }}</code>
+            </div>
+        </div>
+
+        <a href="{{ path('panel_custom_classes_index') }}"
+           class="btn btn-outline-secondary custom-class-back-btn">
+            <i class="bi bi-arrow-left me-1"></i>
+            {{ 'CustomClasses_Show_Back'|trans }}
+        </a>
+    </div>
+
+    {# =========================================
+       Flash messages
+       ========================================= #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'CustomClasses_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'CustomClasses_Close'|trans }}"></button>
+        </div>
+    {% endfor %}
+
+    {# =========================================
+       Class overview
+       ========================================= #}
+    <section class="custom-class-overview">
+        {% if detail.class.description %}
+            <p class="custom-class-overview-description">
+                {{ detail.class.description }}
+            </p>
+        {% else %}
+            <p class="custom-class-overview-description text-muted">
+                {{ 'CustomClasses_Show_NoDescription'|trans }}
+            </p>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-6 col-md-4">
+                <div class="custom-class-overview-stat">
+                    <div class="custom-class-overview-stat-icon">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+                    <div>
+                        <div class="custom-class-overview-stat-value">
+                            {{ detail.class.featureCount }}
+                        </div>
+                        <div class="custom-class-overview-stat-label">{{ 'CustomClasses_ColFeatures'|trans }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <div class="custom-class-overview-stat">
+                    <div class="custom-class-overview-stat-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div>
+                        <div class="custom-class-overview-stat-value">
+                            {{ detail.class.attachmentCount }}
+                        </div>
+                        <div class="custom-class-overview-stat-label">{{ 'CustomClasses_Show_AttachedProducts'|trans }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="custom-class-overview-stat">
+                    <div class="custom-class-overview-stat-icon">
+                        <i class="bi bi-fingerprint"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="custom-class-overview-stat-value custom-class-overview-code">
+                            {{ detail.class.code }}
+                        </div>
+                        <div class="custom-class-overview-stat-label">{{ 'CustomClasses_Show_ClassIdentifier'|trans }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# =========================================
+       Edit class
+       ========================================= #}
+    <section class="custom-class-detail-section">
+        <div class="custom-class-section-heading">
+            <div>
+                <h2 class="h6 mb-1">{{ 'CustomClasses_Show_SettingsHeading'|trans }}</h2>
+                <p class="text-muted small mb-0">
+                    {{ 'CustomClasses_Show_SettingsSubtitle'|trans }}
+                </p>
+            </div>
+            <span class="custom-class-section-icon">
+                <i class="bi bi-sliders"></i>
+            </span>
+        </div>
+
+        <form method="post"
+              action="{{ path('panel_custom_classes_update', {id: detail.class.id}) }}"
+              class="row g-3">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('update-custom-class' ~ detail.class.id) }}">
+
+            <div class="col-md-6">
+                <label for="custom_class_name" class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldClassName'|trans }} <span class="text-danger">*</span>
+                </label>
+                <input
+                    id="custom_class_name"
+                    name="name"
+                    value="{{ detail.class.name }}"
+                    class="form-control"
+                    required
+                >
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldClassStatus'|trans }}
+                </label>
+
+                <label class="custom-class-deprecated-setting">
+                    <div>
+                        <div class="fw-semibold">{{ 'CustomClasses_StatusDeprecated'|trans }}</div>
+                        <div class="small text-muted">
+                            {{ 'CustomClasses_Show_DeprecatedHelp'|trans }}
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-0">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="is_deprecated"
+                            value="1"
+                            id="is_deprecated"
+                            {% if detail.class.isDeprecated %}checked{% endif %}
+                        >
+                    </div>
+                </label>
+            </div>
+
+            <div class="col-12">
+                <label for="custom_class_description"
+                       class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_New_FieldDescription'|trans }}
+                </label>
+                <textarea
+                    id="custom_class_description"
+                    name="description"
+                    class="form-control"
+                    rows="3"
+                    placeholder="{{ 'CustomClasses_Show_DescriptionPlaceholder'|trans }}"
+                >{{ detail.class.description ?? '' }}</textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="custom-class-form-actions">
+                    <button type="submit" class="btn btn-primary custom-class-save-btn">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {{ 'CustomClasses_Show_SaveSettings'|trans }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    {# =========================================
+       Features
+       ========================================= #}
+    <section class="custom-class-features-section">
+
+        <div class="custom-class-section-heading">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="h5 mb-1">{{ 'CustomClasses_ColFeatures'|trans }}</h2>
+                    <span class="badge custom-class-count-badge">
+                        {{ detail.features|length }}
+                    </span>
+                </div>
+                <p class="text-muted small mb-0">
+                    {{ 'CustomClasses_Show_FeaturesSubtitle'|trans }}
+                </p>
+            </div>
+        </div>
+
+        {% if detail.features is empty %}
+
+            <div class="custom-class-features-empty">
+                <div class="custom-class-features-empty-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <h3 class="h6 mb-2">{{ 'CustomClasses_Show_NoFeaturesTitle'|trans }}</h3>
+                <p class="text-muted small mb-0">
+                    {{ 'CustomClasses_Show_NoFeaturesText'|trans }}
+                </p>
+            </div>
+
+        {% else %}
+
+            <div class="custom-class-feature-list">
+                {% for f in detail.features %}
+
+                    <article class="custom-class-feature-card">
+
+                        {# Feature heading #}
+                        <div class="custom-class-feature-header">
+                            <div class="custom-class-feature-identity">
+                                <div class="custom-class-feature-icon">
+                                    <i class="bi bi-tag"></i>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <h3 class="custom-class-feature-name">
+                                            {{ f.label }}
+                                        </h3>
+
+                                        {% if f.isRequired %}
+                                            <span class="custom-class-feature-flag custom-class-flag-required">
+                                                {{ 'CustomClasses_Show_Required'|trans }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                        <code class="custom-class-feature-code">{{ f.code }}</code>
+
+                                        <span class="custom-class-feature-type">
+                                            {{ f.typeLabel }}
+                                        </span>
+
+                                        {% if f.unitCode %}
+                                            <span class="custom-class-feature-unit">
+                                                <i class="bi bi-rulers"></i>
+                                                {{ f.unitCode }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form method="post"
+                                  action="{{ path('panel_custom_features_remove', {fid: f.id}) }}"
+                                  onsubmit="return confirm('{{ 'CustomClasses_Show_RemoveFeature'|trans|e('js') }}?');">
+
+                                <input type="hidden"
+                                       name="_token"
+                                       value="{{ csrf_token('remove-feature' ~ f.id) }}">
+
+                                <input type="hidden"
+                                       name="class_id"
+                                       value="{{ detail.class.id }}">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger custom-class-remove-btn"
+                                        title="{{ 'CustomClasses_Show_RemoveFeature'|trans }}">
+                                    <i class="bi bi-trash3"></i>
+                                    <span>{{ 'CustomClasses_Show_Remove'|trans }}</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        {# Feature behavior flags #}
+                        <div class="custom-class-feature-flags">
+                            {% if f.isRequired %}
+                                <span class="custom-class-feature-property">
+                                    <i class="bi bi-asterisk"></i>
+                                    {{ 'CustomClasses_Show_Required'|trans }}
+                                </span>
+                            {% endif %}
+
+                            {% if f.isFilterable %}
+                                <span class="custom-class-feature-property">
+                                    <i class="bi bi-funnel"></i>
+                                    {{ 'CustomClasses_Show_Filterable'|trans }}
+                                </span>
+                            {% endif %}
+
+                            {% if f.isComparable %}
+                                <span class="custom-class-feature-property">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                    {{ 'CustomClasses_Show_Comparable'|trans }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {# Edit feature #}
+                        <details class="custom-class-feature-editor">
+                            <summary>
+                                <span>
+                                    <i class="bi bi-pencil-square me-2"></i>
+                                    {{ 'CustomClasses_Show_EditFeature'|trans }}
+                                </span>
+                                <i class="bi bi-chevron-down custom-class-editor-chevron"></i>
+                            </summary>
+
+                            <div class="custom-class-feature-editor-content">
+                                <form method="post"
+                                      action="{{ path('panel_custom_features_update', {fid: f.id}) }}"
+                                      class="row g-3">
+
+                                    <input type="hidden"
+                                           name="_token"
+                                           value="{{ csrf_token('update-feature' ~ f.id) }}">
+
+                                    <input type="hidden"
+                                           name="class_id"
+                                           value="{{ detail.class.id }}">
+
+                                    <div class="col-md-5">
+                                        <label for="feature_label_{{ f.id }}"
+                                               class="form-label custom-class-form-label">
+                                            {{ 'CustomClasses_Show_FieldLabel'|trans }}
+                                        </label>
+                                        <input
+                                            id="feature_label_{{ f.id }}"
+                                            name="label"
+                                            value="{{ f.label }}"
+                                            class="form-control form-control-sm"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label for="feature_type_{{ f.id }}"
+                                               class="form-label custom-class-form-label">
+                                            {{ 'CustomClasses_Show_FieldType'|trans }}
+                                        </label>
+                                        <select
+                                            id="feature_type_{{ f.id }}"
+                                            name="type"
+                                            class="form-select form-select-sm"
+                                        >
+                                            {% for t in allTypes %}
+                                                <option value="{{ t.value }}"
+                                                    {% if t.value == f.type %}selected{% endif %}>
+                                                    {{ t.label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label for="feature_unit_{{ f.id }}"
+                                               class="form-label custom-class-form-label">
+                                            {{ 'CustomClasses_Show_FieldUnit'|trans }}
+                                        </label>
+                                        <input
+                                            id="feature_unit_{{ f.id }}"
+                                            name="unit_code"
+                                            value="{{ f.unitCode ?? '' }}"
+                                            class="form-control form-control-sm"
+                                            maxlength="20"
+                                            dir="ltr"
+                                        >
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label for="feature_sort_{{ f.id }}"
+                                               class="form-label custom-class-form-label">
+                                            {{ 'Channels_New_FieldSortOrder'|trans }}
+                                        </label>
+                                        <input
+                                            id="feature_sort_{{ f.id }}"
+                                            name="sort_order"
+                                            type="number"
+                                            value="{{ f.sortOrder }}"
+                                            class="form-control form-control-sm"
+                                        >
+                                    </div>
+
+                                    <div class="col-md-8">
+                                        <label for="feature_help_{{ f.id }}"
+                                               class="form-label custom-class-form-label">
+                                            {{ 'CustomClasses_Show_FieldHelpText'|trans }}
+                                        </label>
+                                        <input
+                                            id="feature_help_{{ f.id }}"
+                                            name="help_text"
+                                            value="{{ f.helpText ?? '' }}"
+                                            class="form-control form-control-sm"
+                                            maxlength="500"
+                                        >
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="custom-class-feature-options">
+                                            <label class="custom-class-option">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    name="is_required"
+                                                    value="1"
+                                                    id="req_{{ f.id }}"
+                                                    {% if f.isRequired %}checked{% endif %}
+                                                >
+                                                <span>{{ 'CustomClasses_Show_Required'|trans }}</span>
+                                            </label>
+
+                                            <label class="custom-class-option">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    name="is_filterable"
+                                                    value="1"
+                                                    id="flt_{{ f.id }}"
+                                                    {% if f.isFilterable %}checked{% endif %}
+                                                >
+                                                <span>{{ 'CustomClasses_Show_Filterable'|trans }}</span>
+                                            </label>
+
+                                            <label class="custom-class-option">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    name="is_comparable"
+                                                    value="1"
+                                                    id="cmp_{{ f.id }}"
+                                                    {% if f.isComparable %}checked{% endif %}
+                                                >
+                                                <span>{{ 'CustomClasses_Show_Comparable'|trans }}</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm custom-class-save-btn">
+                                            <i class="bi bi-check-lg me-1"></i>
+                                            {{ 'CustomClasses_Show_SaveFeature'|trans }}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </details>
+
+                        {# Allowed values for A and M feature types #}
+                        {% if f.type in ['A', 'M'] %}
+                            <div class="custom-class-values-section">
+                                <div class="custom-class-values-heading">
+                                    <div>
+                                        <h4 class="h6 mb-1">{{ 'CustomClasses_Show_AllowedValues'|trans }}</h4>
+                                        <p class="text-muted small mb-0">
+                                            {{ 'CustomClasses_Show_AllowedValuesSubtitle'|trans }}
+                                        </p>
+                                    </div>
+
+                                    <span class="custom-class-values-count">
+                                        {{ f.values|length }}
+                                    </span>
+                                </div>
+
+                                {% if f.values is empty %}
+                                    <div class="custom-class-values-empty">
+                                        <i class="bi bi-inbox me-1"></i>
+                                        {{ 'CustomClasses_Show_NoValues'|trans }}
+                                    </div>
+                                {% else %}
+                                    <div class="custom-class-value-list">
+                                        {% for v in f.values %}
+                                            <div class="custom-class-value-item">
+                                                <div class="min-w-0">
+                                                    <span class="custom-class-value-label">
+                                                        {{ v.label }}
+                                                    </span>
+                                                    <code class="custom-class-value-code">
+                                                        {{ v.code }}
+                                                    </code>
+                                                </div>
+
+                                                <form method="post"
+                                                      action="{{ path('panel_custom_values_remove', {vid: v.id}) }}"
+                                                      onsubmit="return confirm('{{ 'CustomClasses_Show_RemoveValue'|trans|e('js') }}?');">
+
+                                                    <input type="hidden"
+                                                           name="_token"
+                                                           value="{{ csrf_token('remove-value' ~ v.id) }}">
+
+                                                    <input type="hidden"
+                                                           name="class_id"
+                                                           value="{{ detail.class.id }}">
+
+                                                    <button type="submit"
+                                                            class="custom-class-value-remove"
+                                                            title="{{ 'CustomClasses_Show_RemoveValue'|trans }}"
+                                                            aria-label="{{ 'CustomClasses_Show_RemoveValueAria'|trans({'%label%': v.label}) }}">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {# Add allowed value #}
+                                <form method="post"
+                                      action="{{ path('panel_custom_features_values_add', {fid: f.id}) }}"
+                                      class="custom-class-add-value-form">
+
+                                    <input type="hidden"
+                                           name="_token"
+                                           value="{{ csrf_token('add-value' ~ f.id) }}">
+
+                                    <input type="hidden"
+                                           name="class_id"
+                                           value="{{ detail.class.id }}">
+
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-4">
+                                            <label for="value_code_{{ f.id }}"
+                                                   class="form-label custom-class-form-label">
+                                                {{ 'CustomClasses_Show_ValueCode'|trans }}
+                                            </label>
+                                            <input
+                                                id="value_code_{{ f.id }}"
+                                                name="code"
+                                                class="form-control form-control-sm"
+                                                placeholder="{{ 'CustomClasses_Show_ValueCodePlaceholder'|trans }}"
+                                                required
+                                                maxlength="100"
+                                                dir="ltr"
+                                            >
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <label for="value_label_{{ f.id }}"
+                                                   class="form-label custom-class-form-label">
+                                                {{ 'CustomClasses_Show_ValueLabel'|trans }}
+                                            </label>
+                                            <input
+                                                id="value_label_{{ f.id }}"
+                                                name="label"
+                                                class="form-control form-control-sm"
+                                                placeholder="{{ 'CustomClasses_Show_ValueLabelPlaceholder'|trans }}"
+                                                required
+                                                maxlength="255"
+                                            >
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <button type="submit"
+                                                    class="btn btn-outline-primary btn-sm w-100 custom-class-add-value-btn">
+                                                <i class="bi bi-plus-lg me-1"></i>
+                                                {{ 'CustomClasses_Show_AddValue'|trans }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        {% endif %}
+
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {# =========================================
+       Add feature
+       ========================================= #}
+    <section class="custom-class-detail-section custom-class-add-feature-section">
+
+        <div class="custom-class-section-heading">
+            <div>
+                <h2 class="h6 mb-1">{{ 'CustomClasses_Show_AddFeatureHeading'|trans }}</h2>
+                <p class="text-muted small mb-0">
+                    {{ 'CustomClasses_Show_AddFeatureSubtitle'|trans }}
+                </p>
+            </div>
+
+            <span class="custom-class-section-icon">
+                <i class="bi bi-plus-square"></i>
+            </span>
+        </div>
+
+        <form method="post"
+              action="{{ path('panel_custom_classes_feature_add', {id: detail.class.id}) }}"
+              class="row g-3">
+
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('add-feature' ~ detail.class.id) }}">
+
+            <div class="col-md-4">
+                <label for="new_feature_code" class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldFeatureCode'|trans }} <span class="text-danger">*</span>
+                </label>
+                <input
+                    id="new_feature_code"
+                    name="code"
+                    class="form-control"
+                    required
+                    maxlength="100"
+                    placeholder="COLOR"
+                    dir="ltr"
+                >
+                <div class="form-text">{{ 'CustomClasses_Show_FieldFeatureCodeHelp'|trans }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="new_feature_label" class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldLabel'|trans }} <span class="text-danger">*</span>
+                </label>
+                <input
+                    id="new_feature_label"
+                    name="label"
+                    class="form-control"
+                    required
+                    maxlength="255"
+                    placeholder="{{ 'CustomClasses_Show_FieldFeatureLabelPlaceholder'|trans }}"
+                >
+            </div>
+
+            <div class="col-md-4">
+                <label for="new_feature_type" class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldFeatureType'|trans }} <span class="text-danger">*</span>
+                </label>
+                <select id="new_feature_type" name="type" class="form-select">
+                    {% for t in allTypes %}
+                        <option value="{{ t.value }}">{{ t.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="new_feature_unit" class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldUnit'|trans }}
+                </label>
+                <input
+                    id="new_feature_unit"
+                    name="unit_code"
+                    class="form-control"
+                    maxlength="20"
+                    placeholder="{{ 'CustomClasses_Show_UnitPlaceholder'|trans }}"
+                    dir="ltr"
+                >
+            </div>
+
+            <div class="col-md-6">
+                <label for="new_feature_sort" class="form-label custom-class-form-label">
+                    {{ 'Channels_New_FieldSortOrder'|trans }}
+                </label>
+                <input
+                    id="new_feature_sort"
+                    name="sort_order"
+                    type="number"
+                    class="form-control"
+                    value="0"
+                >
+            </div>
+
+            <div class="col-12">
+                <label for="new_feature_help" class="form-label custom-class-form-label">
+                    {{ 'CustomClasses_Show_FieldHelpText'|trans }}
+                </label>
+                <input
+                    id="new_feature_help"
+                    name="help_text"
+                    class="form-control"
+                    maxlength="500"
+                    placeholder="{{ 'CustomClasses_Show_HelpTextPlaceholder'|trans }}"
+                >
+            </div>
+
+            <div class="col-12">
+                <div class="custom-class-feature-options">
+                    <label class="custom-class-option">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="is_required"
+                               value="1"
+                               id="new_req">
+                        <span>{{ 'CustomClasses_Show_Required'|trans }}</span>
+                    </label>
+
+                    <label class="custom-class-option">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="is_filterable"
+                               value="1"
+                               id="new_flt">
+                        <span>{{ 'CustomClasses_Show_Filterable'|trans }}</span>
+                    </label>
+
+                    <label class="custom-class-option">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="is_comparable"
+                               value="1"
+                               id="new_cmp">
+                        <span>{{ 'CustomClasses_Show_Comparable'|trans }}</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="custom-class-form-actions">
+                    <button type="submit" class="btn btn-primary custom-class-save-btn">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        {{ 'CustomClasses_Show_AddFeatureButton'|trans }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    {# =========================================
+       Danger zone
+       ========================================= #}
+    <section class="custom-class-danger-zone">
+        <div class="d-flex align-items-start gap-3">
+            <div class="custom-class-danger-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+
+            <div class="flex-grow-1">
+                <h2 class="h6 mb-1">{{ 'CustomClasses_Show_DeleteHeading'|trans }}</h2>
+                <p class="small text-muted mb-3">
+                    {{ 'CustomClasses_Show_DeleteText'|trans }}
+                </p>
+
+                <form method="post"
+                      action="{{ path('panel_custom_classes_delete', {id: detail.class.id}) }}"
+                      onsubmit="return confirm('{{ 'CustomClasses_Show_DeleteConfirm'|trans|e('js') }}');">
+
+                    <input type="hidden"
+                           name="_token"
+                           value="{{ csrf_token('delete-custom-class' ~ detail.class.id) }}">
+
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash3 me-1"></i>
+                        {{ 'CustomClasses_Show_DeleteButton'|trans }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

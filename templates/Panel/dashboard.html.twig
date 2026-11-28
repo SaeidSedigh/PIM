@@ -1,0 +1,36 @@
+{% extends '/base.html.twig' %}
+
+{% block title %}Dashboard — PIM{% endblock %}
+{% block user_role %}Product Manager{% endblock %}
+
+{% block body %}
+    <div class="content-card w-100">
+        <h1 class="h4">Dashboard</h1>
+        <p class="text-muted">Your panel content goes here.</p>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Fill the right navbar — per page
+    PanelUI.setDynamicNav([
+        { id: 'tasks',   label: 'Tasks',   icon: 'tasks',   badge: 4, badgeColor: 'danger', active: true,
+          onClick: () => window.location.href = '/panel/tasks' },
+        { id: 'alerts',  label: 'Alerts',  icon: 'alerts',  badge: 3, badgeColor: 'danger',
+          onClick: () => window.location.href = '/panel/alerts' },
+        { id: 'reports', label: 'Reports', icon: 'reports',
+          onClick: () => window.location.href = '/panel/reports' },
+        { id: 'imports', label: 'Imports', icon: 'imports',
+          onClick: () => window.location.href = '/panel/imports' },
+        { id: 'tools',   label: 'Tools',   icon: 'tools',
+          onClick: () => window.location.href = '/panel/tools' },
+    ]);
+
+    // Set user + notifications
+    PanelUI.setUser({{ app.user ? app.user.userIdentifier|json_encode|raw : 'Guest' }});
+    PanelUI.setNotificationCount({{ notifications|length }});
+
+    // Expose notifications so the bell button opens them
+    window.__panelNotifications = {{ notifications|json_encode|raw }};
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ 'PriceLists_Title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="content-card w-100">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">{{ 'PriceLists_Heading'|trans }}</h1>
+        <a href="{{ path('panel_price_lists_new') }}" class="btn btn-primary" style="background:var(--accent);border:none;">{{ 'PriceLists_New'|trans }}</a>
+    </div>
+
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {% for message in app.flashes('error') %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+
+    {% if items is empty %}
+        <p class="text-muted">{{ 'PriceLists_Empty'|trans }}</p>
+    {% else %}
+        <table class="table align-middle">
+            <thead><tr><th>{{ 'PriceLists_ColCode'|trans }}</th><th>{{ 'PriceLists_ColName'|trans }}</th><th>{{ 'PriceLists_ColCurrency'|trans }}</th><th>{{ 'PriceLists_ColCountry'|trans }}</th><th>{{ 'PriceLists_ColChannel'|trans }}</th><th>{{ 'PriceLists_ColDefault'|trans }}</th><th>{{ 'PriceLists_ColStatus'|trans }}</th><th class="text-end">{{ 'PriceLists_ColPrices'|trans }}</th><th></th></tr></thead>
+            <tbody>
+            {% for pl in items %}
+                <tr>
+                    <td><code>{{ pl.code }}</code></td>
+                    <td><strong>{{ pl.name }}</strong></td>
+                    <td>{{ pl.currency }}</td>
+                    <td>{{ pl.countryCode ?? '—' }}</td>
+                    <td>
+                        {% if pl.channelName %}
+                            {{ pl.channelName }} <code class="small text-muted">{{ pl.channelCode }}</code>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{% if pl.isDefault %}<span class="badge bg-primary">{{ 'PriceLists_ColDefault'|trans }}</span>{% endif %}</td>
+                    <td>{% if pl.isActive %}<span class="badge bg-success">{{ 'PriceLists_StatusActive'|trans }}</span>{% else %}<span class="badge bg-secondary">{{ 'PriceLists_StatusInactive'|trans }}</span>{% endif %}</td>
+                    <td class="text-end">{{ pl.priceCount }}</td>
+                    <td class="text-end">
+                        <a href="{{ path('panel_price_lists_show', {id: pl.id}) }}" class="btn btn-sm btn-outline-secondary">{{ 'PriceLists_Open'|trans }}</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

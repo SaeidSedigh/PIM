@@ -1,0 +1,2245 @@
+{
+    "ApiTokens_Title": {
+        "en": "API Tokens",
+        "fa": "توکن‌های API",
+        "ru": "API-токены",
+        "tr": "API Token'ları"
+    },
+    "ApiTokens_NewToken": {
+        "en": "+ New token",
+        "fa": "+ توکن جدید",
+        "ru": "+ Новый токен",
+        "tr": "+ Yeni token"
+    },
+    "ApiTokens_Intro": {
+        "en": "API tokens let external systems (WooCommerce, scripts, integrations) authenticate against your PIM API. Each token authenticates as the user who created it. Revoking a token is immediate and irreversible.",
+        "fa": "توکن‌های API به سیستم‌های خارجی (WooCommerce، اسکریپت‌ها، یکپارچه‌سازی‌ها) اجازه می‌دهند به API PIM شما احراز هویت کنند. هر توکن به عنوان کاربری که آن را ایجاد کرده احراز هویت می‌شود. لغو توکن فوری و غیرقابل بازگشت است.",
+        "ru": "API-токены позволяют внешним системам (WooCommerce, скриптам, интеграциям) аутентифицироваться в вашем PIM API. Каждый токен аутентифицируется как пользователь, создавший его. Отзыв токена немедленный и необратимый.",
+        "tr": "API tokenları, harici sistemlerin (WooCommerce, betikler, entegrasyonlar) PIM API'nize kimlik doğrulaması yapmasını sağlar. Her token, onu oluşturan kullanıcı olarak kimlik doğrular. Token iptali anında ve geri alınamaz."
+    },
+    "ApiTokens_Empty": {
+        "en": "No tokens yet. Create one to allow external systems to access your catalog.",
+        "fa": "هنوز توکنی وجود ندارد. برای اجازه دسترسی سیستم‌های خارجی به کاتالوگ خود یکی ایجاد کنید.",
+        "ru": "Токенов пока нет. Создайте один, чтобы разрешить внешним системам доступ к вашему каталогу.",
+        "tr": "Henüz token yok. Harici sistemlerin kataloğunuza erişmesine izin vermek için bir tane oluşturun."
+    },
+    "ApiTokens_ColName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "ApiTokens_ColUser": {
+        "en": "User",
+        "fa": "کاربر",
+        "ru": "Пользователь",
+        "tr": "Kullanıcı"
+    },
+    "ApiTokens_ColState": {
+        "en": "State",
+        "fa": "وضعیت",
+        "ru": "Состояние",
+        "tr": "Durum"
+    },
+    "ApiTokens_ColCreated": {
+        "en": "Created",
+        "fa": "ایجاد شده",
+        "ru": "Создано",
+        "tr": "Oluşturulma"
+    },
+    "ApiTokens_ColExpires": {
+        "en": "Expires",
+        "fa": "انقضا",
+        "ru": "Истекает",
+        "tr": "Sona erer"
+    },
+    "ApiTokens_ColLastUsed": {
+        "en": "Last used",
+        "fa": "آخرین استفاده",
+        "ru": "Последнее использование",
+        "tr": "Son kullanım"
+    },
+    "ApiTokens_Revoke": {
+        "en": "Revoke",
+        "fa": "لغو",
+        "ru": "Отозвать",
+        "tr": "İptal et"
+    },
+    "ApiTokens_RevokeConfirm": {
+        "en": "Revoke this token? Any system using it will immediately get 401 errors.",
+        "fa": "این توکن لغو شود؟ هر سیستمی که از آن استفاده می‌کند فوراً خطای 401 دریافت خواهد کرد.",
+        "ru": "Отозвать этот токен? Любая система, использующая его, немедленно получит ошибки 401.",
+        "tr": "Bu token iptal edilsin mi? Kullanan her sistem anında 401 hatası alacaktır."
+    },
+    "ApiTokens_StateActive": {
+        "en": "Active",
+        "fa": "فعال",
+        "ru": "Активен",
+        "tr": "Aktif"
+    },
+    "ApiTokens_StateRevoked": {
+        "en": "Revoked",
+        "fa": "لغو شده",
+        "ru": "Отозван",
+        "tr": "İptal edildi"
+    },
+    "ApiTokens_StateExpired": {
+        "en": "Expired",
+        "fa": "منقضی شده",
+        "ru": "Истёк",
+        "tr": "Süresi dolmuş"
+    },
+    "ApiTokens_New_PageTitle": {
+        "en": "New API Token",
+        "fa": "توکن API جدید",
+        "ru": "Новый API-токен",
+        "tr": "Yeni API Token"
+    },
+    "ApiTokens_New_Heading": {
+        "en": "Create API token",
+        "fa": "ایجاد توکن API",
+        "ru": "Создать API-токен",
+        "tr": "API token oluştur"
+    },
+    "ApiTokens_New_Created": {
+        "en": "✓ Token created",
+        "fa": "✓ توکن ایجاد شد",
+        "ru": "✓ Токен создан",
+        "tr": "✓ Token oluşturuldu"
+    },
+    "ApiTokens_New_CopyWarning": {
+        "en": "Copy this token %strong_start%now%strong_end%. You will not see it again.",
+        "fa": "این توکن را %strong_start%همین حالا%strong_end% کپی کنید. دیگر آن را نخواهید دید.",
+        "ru": "Скопируйте этот токен %strong_start%сейчас%strong_end%. Вы больше не увидите его.",
+        "tr": "Bu tokenı %strong_start%şimdi%strong_end% kopyalayın. Bir daha görmeyeceksiniz."
+    },
+    "ApiTokens_New_Copy": {
+        "en": "Copy",
+        "fa": "کپی",
+        "ru": "Копировать",
+        "tr": "Kopyala"
+    },
+    "ApiTokens_New_Copied": {
+        "en": "Copied!",
+        "fa": "کپی شد!",
+        "ru": "Скопировано!",
+        "tr": "Kopyalandı!"
+    },
+    "ApiTokens_New_PasteHint": {
+        "en": "Paste this in WooCommerce → PIM Sync → Bearer Token, or any API client.",
+        "fa": "این را در WooCommerce → PIM Sync → Bearer Token یا هر کلاینت API دیگری وارد کنید.",
+        "ru": "Вставьте это в WooCommerce → PIM Sync → Bearer Token или в любой API-клиент.",
+        "tr": "Bunu WooCommerce → PIM Sync → Bearer Token veya herhangi bir API istemcisine yapıştırın."
+    },
+    "ApiTokens_New_Details": {
+        "en": "Token details",
+        "fa": "جزئیات توکن",
+        "ru": "Детали токена",
+        "tr": "Token ayrıntıları"
+    },
+    "ApiTokens_New_LabelName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "ApiTokens_New_LabelUser": {
+        "en": "User",
+        "fa": "کاربر",
+        "ru": "Пользователь",
+        "tr": "Kullanıcı"
+    },
+    "ApiTokens_New_LabelExpires": {
+        "en": "Expires",
+        "fa": "انقضا",
+        "ru": "Истекает",
+        "tr": "Sona erer"
+    },
+    "ApiTokens_New_LabelTest": {
+        "en": "Test",
+        "fa": "تست",
+        "ru": "Тест",
+        "tr": "Test"
+    },
+    "ApiTokens_New_Done": {
+        "en": "Done",
+        "fa": "تمام",
+        "ru": "Готово",
+        "tr": "Tamam"
+    },
+    "ApiTokens_New_Intro": {
+        "en": "The token authenticates as %strong_start%you%strong_end%. If you need a separate identity for the API, create a service-account user first.",
+        "fa": "این توکن به عنوان %strong_start%شما%strong_end% احراز هویت می‌شود. اگر به هویت جداگانه‌ای برای API نیاز دارید، ابتدا یک کاربر حساب سرویس ایجاد کنید.",
+        "ru": "Токен аутентифицируется как %strong_start%вы%strong_end%. Если вам нужна отдельная идентичность для API, сначала создайте пользователя служебной учётной записи.",
+        "tr": "Token, %strong_start%siz%strong_end% olarak kimlik doğrular. API için ayrı bir kimliğe ihtiyacınız varsa, önce bir hizmet hesabı kullanıcısı oluşturun."
+    },
+    "ApiTokens_New_FieldName": {
+        "en": "Token name *",
+        "fa": "نام توکن *",
+        "ru": "Имя токена *",
+        "tr": "Token adı *"
+    },
+    "ApiTokens_New_FieldNamePlaceholder": {
+        "en": "e.g. WooCommerce Production, Zapier Integration",
+        "fa": "مثلاً WooCommerce Production، Zapier Integration",
+        "ru": "например, WooCommerce Production, Zapier Integration",
+        "tr": "ör. WooCommerce Production, Zapier Integration"
+    },
+    "ApiTokens_New_FieldNameHelp": {
+        "en": "Human label to help you recognize the token later.",
+        "fa": "برچسبی برای کمک به شناسایی توکن در آینده.",
+        "ru": "Понятная метка, чтобы позже распознать токен.",
+        "tr": "Tokenı daha sonra tanımanıza yardımcı olacak bir etiket."
+    },
+    "ApiTokens_New_FieldLifetime": {
+        "en": "Lifetime *",
+        "fa": "مدت اعتبار *",
+        "ru": "Срок действия *",
+        "tr": "Geçerlilik süresi *"
+    },
+    "ApiTokens_New_Ttl30": {
+        "en": "30 days",
+        "fa": "30 روز",
+        "ru": "30 дней",
+        "tr": "30 gün"
+    },
+    "ApiTokens_New_Ttl90": {
+        "en": "90 days",
+        "fa": "90 روز",
+        "ru": "90 дней",
+        "tr": "90 gün"
+    },
+    "ApiTokens_New_Ttl180": {
+        "en": "180 days",
+        "fa": "180 روز",
+        "ru": "180 дней",
+        "tr": "180 gün"
+    },
+    "ApiTokens_New_Ttl365": {
+        "en": "1 year",
+        "fa": "1 سال",
+        "ru": "1 год",
+        "tr": "1 yıl"
+    },
+    "ApiTokens_New_Ttl730": {
+        "en": "2 years",
+        "fa": "2 سال",
+        "ru": "2 года",
+        "tr": "2 yıl"
+    },
+    "ApiTokens_New_FieldLifetimeHelp": {
+        "en": "After this period the token stops working. Revoke earlier if compromised.",
+        "fa": "پس از این مدت توکن از کار می‌افتد. در صورت افشا، زودتر آن را لغو کنید.",
+        "ru": "По истечении этого срока токен перестаёт работать. Отзовите раньше, если он скомпрометирован.",
+        "tr": "Bu süreden sonra token çalışmayı durdurur. Ele geçirildiyse daha erken iptal edin."
+    },
+    "ApiTokens_New_Generate": {
+        "en": "Generate token",
+        "fa": "تولید توکن",
+        "ru": "Создать токен",
+        "tr": "Token oluştur"
+    },
+    "ApiTokens_New_Cancel": {
+        "en": "Cancel",
+        "fa": "انصراف",
+        "ru": "Отмена",
+        "tr": "İptal"
+    },
+    "Brands_Title": {
+        "en": "Brands",
+        "fa": "برندها",
+        "ru": "Бренды",
+        "tr": "Markalar"
+    },
+    "Brands_Subtitle": {
+        "en": "Manage your brands and manufacturers.",
+        "fa": "برندها و تولیدکنندگان خود را مدیریت کنید.",
+        "ru": "Управляйте своими брендами и производителями.",
+        "tr": "Markalarınızı ve üreticilerinizi yönetin."
+    },
+    "Brands_New": {
+        "en": "New brand",
+        "fa": "برند جدید",
+        "ru": "Новый бренд",
+        "tr": "Yeni marka"
+    },
+    "Brands_FilterManufacturer": {
+        "en": "Manufacturer",
+        "fa": "تولیدکننده",
+        "ru": "Производитель",
+        "tr": "Üretici"
+    },
+    "Brands_AllManufacturers": {
+        "en": "— All manufacturers —",
+        "fa": "— همه تولیدکنندگان —",
+        "ru": "— Все производители —",
+        "tr": "— Tüm üreticiler —"
+    },
+    "Brands_EmptyTitle": {
+        "en": "No brands found",
+        "fa": "برندی یافت نشد",
+        "ru": "Бренды не найдены",
+        "tr": "Marka bulunamadı"
+    },
+    "Brands_EmptyText": {
+        "en": "There are currently no brands matching your selection.",
+        "fa": "در حال حاضر برندی مطابق انتخاب شما وجود ندارد.",
+        "ru": "В настоящее время нет брендов, соответствующих вашему выбору.",
+        "tr": "Şu anda seçiminizle eşleşen marka yok."
+    },
+    "Brands_CreateFirst": {
+        "en": "Create your first brand",
+        "fa": "اولین برند خود را ایجاد کنید",
+        "ru": "Создайте свой первый бренд",
+        "tr": "İlk markanızı oluşturun"
+    },
+    "Brands_ColLogo": {
+        "en": "Logo",
+        "fa": "لوگو",
+        "ru": "Логотип",
+        "tr": "Logo"
+    },
+    "Brands_ColName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "Brands_ColManufacturer": {
+        "en": "Manufacturer",
+        "fa": "تولیدکننده",
+        "ru": "Производитель",
+        "tr": "Üretici"
+    },
+    "Brands_ColStatus": {
+        "en": "Status",
+        "fa": "وضعیت",
+        "ru": "Статус",
+        "tr": "Durum"
+    },
+    "Brands_ColActions": {
+        "en": "Actions",
+        "fa": "اقدامات",
+        "ru": "Действия",
+        "tr": "İşlemler"
+    },
+    "Brands_StatusActive": {
+        "en": "Active",
+        "fa": "فعال",
+        "ru": "Активен",
+        "tr": "Aktif"
+    },
+    "Brands_StatusInactive": {
+        "en": "Inactive",
+        "fa": "غیرفعال",
+        "ru": "Неактивен",
+        "tr": "Pasif"
+    },
+    "Brands_View": {
+        "en": "View",
+        "fa": "مشاهده",
+        "ru": "Просмотр",
+        "tr": "Görüntüle"
+    },
+    "Brands_LogoAlt": {
+        "en": "%name% logo",
+        "fa": "لوگوی %name%",
+        "ru": "логотип %name%",
+        "tr": "%name% logosu"
+    },
+    "Brands_Close": {
+        "en": "Close",
+        "fa": "بستن",
+        "ru": "Закрыть",
+        "tr": "Kapat"
+    },
+    "Brands_New_PageTitle": {
+        "en": "New Brand",
+        "fa": "برند جدید",
+        "ru": "Новый бренд",
+        "tr": "Yeni Marka"
+    },
+    "Brands_New_Heading": {
+        "en": "New brand",
+        "fa": "برند جدید",
+        "ru": "Новый бренд",
+        "tr": "Yeni marka"
+    },
+    "Brands_New_Subtitle": {
+        "en": "Add a new brand to your catalog.",
+        "fa": "برند جدیدی به کاتالوگ خود اضافه کنید.",
+        "ru": "Добавьте новый бренд в свой каталог.",
+        "tr": "Kataloğunuza yeni bir marka ekleyin."
+    },
+    "Brands_New_FieldName": {
+        "en": "Brand name",
+        "fa": "نام برند",
+        "ru": "Название бренда",
+        "tr": "Marka adı"
+    },
+    "Brands_New_FieldNamePlaceholder": {
+        "en": "Enter brand name",
+        "fa": "نام برند را وارد کنید",
+        "ru": "Введите название бренда",
+        "tr": "Marka adını girin"
+    },
+    "Brands_New_FieldNameHelp": {
+        "en": "Enter the official name of the brand.",
+        "fa": "نام رسمی برند را وارد کنید.",
+        "ru": "Введите официальное название бренда.",
+        "tr": "Markanın resmi adını girin."
+    },
+    "Brands_New_FieldManufacturer": {
+        "en": "Manufacturer",
+        "fa": "تولیدکننده",
+        "ru": "Производитель",
+        "tr": "Üretici"
+    },
+    "Brands_New_SelectManufacturer": {
+        "en": "Select a manufacturer",
+        "fa": "یک تولیدکننده انتخاب کنید",
+        "ru": "Выберите производителя",
+        "tr": "Bir üretici seçin"
+    },
+    "Brands_New_FieldManufacturerHelp": {
+        "en": "Choose the manufacturer associated with this brand.",
+        "fa": "تولیدکننده مرتبط با این برند را انتخاب کنید.",
+        "ru": "Выберите производителя, связанного с этим брендом.",
+        "tr": "Bu markayla ilişkili üreticiyi seçin."
+    },
+    "Brands_New_FieldLogo": {
+        "en": "Logo URL",
+        "fa": "نشانی اینترنتی لوگو",
+        "ru": "URL логотипа",
+        "tr": "Logo URL'si"
+    },
+    "Brands_New_Optional": {
+        "en": "(optional)",
+        "fa": "(اختیاری)",
+        "ru": "(необязательно)",
+        "tr": "(isteğe bağlı)"
+    },
+    "Brands_New_FieldLogoHelp": {
+        "en": "Provide a direct URL to the brand's logo image.",
+        "fa": "یک نشانی اینترنتی مستقیم به تصویر لوگوی برند ارائه دهید.",
+        "ru": "Укажите прямую ссылку на изображение логотипа бренда.",
+        "tr": "Markanın logo görseline doğrudan bir URL sağlayın."
+    },
+    "Brands_New_Submit": {
+        "en": "Create brand",
+        "fa": "ایجاد برند",
+        "ru": "Создать бренд",
+        "tr": "Marka oluştur"
+    },
+    "Brands_New_Cancel": {
+        "en": "Cancel",
+        "fa": "انصراف",
+        "ru": "Отмена",
+        "tr": "İptal"
+    },
+    "Brands_Show_PageTitle": {
+        "en": "%name% — Brand",
+        "fa": "%name% — برند",
+        "ru": "%name% — Бренд",
+        "tr": "%name% — Marka"
+    },
+    "Brands_Show_Back": {
+        "en": "Back",
+        "fa": "بازگشت",
+        "ru": "Назад",
+        "tr": "Geri"
+    },
+    "Brands_Show_InfoHeading": {
+        "en": "Brand information",
+        "fa": "اطلاعات برند",
+        "ru": "Информация о бренде",
+        "tr": "Marka bilgileri"
+    },
+    "Brands_Show_Created": {
+        "en": "Created",
+        "fa": "ایجاد شده",
+        "ru": "Создано",
+        "tr": "Oluşturulma"
+    },
+    "Brands_Show_EditHeading": {
+        "en": "Edit brand",
+        "fa": "ویرایش برند",
+        "ru": "Редактировать бренд",
+        "tr": "Markayı düzenle"
+    },
+    "Brands_Show_EditSubtitle": {
+        "en": "Update the brand's details and manufacturer.",
+        "fa": "جزئیات و تولیدکننده برند را به‌روزرسانی کنید.",
+        "ru": "Обновите данные бренда и производителя.",
+        "tr": "Markanın ayrıntılarını ve üreticisini güncelleyin."
+    },
+    "Brands_Show_LogoHelp": {
+        "en": "Direct URL to the brand's logo image.",
+        "fa": "نشانی اینترنتی مستقیم به تصویر لوگوی برند.",
+        "ru": "Прямая ссылка на изображение логотипа бренда.",
+        "tr": "Markanın logo görseline doğrudan URL."
+    },
+    "Brands_Show_Save": {
+        "en": "Save changes",
+        "fa": "ذخیره تغییرات",
+        "ru": "Сохранить изменения",
+        "tr": "Değişiklikleri kaydet"
+    },
+    "Brands_Show_StatusHeading": {
+        "en": "Brand status",
+        "fa": "وضعیت برند",
+        "ru": "Статус бренда",
+        "tr": "Marka durumu"
+    },
+    "Brands_Show_StatusActiveText": {
+        "en": "This brand is currently active.",
+        "fa": "این برند در حال حاضر فعال است.",
+        "ru": "Этот бренд сейчас активен.",
+        "tr": "Bu marka şu anda aktif."
+    },
+    "Brands_Show_StatusInactiveText": {
+        "en": "This brand is currently inactive.",
+        "fa": "این برند در حال حاضر غیرفعال است.",
+        "ru": "Этот бренд сейчас неактивен.",
+        "tr": "Bu marka şu anda pasif."
+    },
+    "Brands_Show_Deactivate": {
+        "en": "Deactivate brand",
+        "fa": "غیرفعال کردن برند",
+        "ru": "Деактивировать бренд",
+        "tr": "Markayı devre dışı bırak"
+    },
+    "Brands_Show_Activate": {
+        "en": "Activate brand",
+        "fa": "فعال کردن برند",
+        "ru": "Активировать бренд",
+        "tr": "Markayı etkinleştir"
+    },
+    "Categories_Title": {
+        "en": "Categories",
+        "fa": "دسته‌بندی‌ها",
+        "ru": "Категории",
+        "tr": "Kategoriler"
+    },
+    "Categories_Subtitle": {
+        "en": "Organize and manage your product category hierarchy.",
+        "fa": "سلسله‌مراتب دسته‌بندی محصولات خود را سازماندهی و مدیریت کنید.",
+        "ru": "Организуйте и управляйте иерархией категорий товаров.",
+        "tr": "Ürün kategori hiyerarşinizi düzenleyin ve yönetin."
+    },
+    "Categories_New": {
+        "en": "New category",
+        "fa": "دسته‌بندی جدید",
+        "ru": "Новая категория",
+        "tr": "Yeni kategori"
+    },
+    "Categories_EmptyTitle": {
+        "en": "No categories yet",
+        "fa": "هنوز دسته‌بندی‌ای وجود ندارد",
+        "ru": "Категорий пока нет",
+        "tr": "Henüz kategori yok"
+    },
+    "Categories_EmptyText": {
+        "en": "Start organizing your catalog by creating your first category.",
+        "fa": "با ایجاد اولین دسته‌بندی، سازماندهی کاتالوگ خود را آغاز کنید.",
+        "ru": "Начните организовывать свой каталог, создав первую категорию.",
+        "tr": "İlk kategorinizi oluşturarak kataloğunuzu düzenlemeye başlayın."
+    },
+    "Categories_CreateFirst": {
+        "en": "Create first category",
+        "fa": "ایجاد اولین دسته‌بندی",
+        "ru": "Создать первую категорию",
+        "tr": "İlk kategoriyi oluştur"
+    },
+    "Categories_TreeHeading": {
+        "en": "Category hierarchy",
+        "fa": "سلسله‌مراتب دسته‌بندی",
+        "ru": "Иерархия категорий",
+        "tr": "Kategori hiyerarşisi"
+    },
+    "Categories_TreeDescription": {
+        "en": "Parent categories and subcategories",
+        "fa": "دسته‌بندی‌های والد و زیردسته‌ها",
+        "ru": "Родительские категории и подкатегории",
+        "tr": "Üst kategoriler ve alt kategoriler"
+    },
+    "Categories_Close": {
+        "en": "Close",
+        "fa": "بستن",
+        "ru": "Закрыть",
+        "tr": "Kapat"
+    },"Categories_Show_PageTitle": {
+        "en": "%name% — Category",
+        "fa": "%name% — دسته‌بندی",
+        "ru": "%name% — Категория",
+        "tr": "%name% — Kategori"
+    },
+    "Categories_Show_Back": {
+        "en": "Back to categories",
+        "fa": "بازگشت به دسته‌بندی‌ها",
+        "ru": "Назад к категориям",
+        "tr": "Kategorilere dön"
+    },
+    "Categories_Show_DetailsLabel": {
+        "en": "Category details",
+        "fa": "جزئیات دسته‌بندی",
+        "ru": "Детали категории",
+        "tr": "Kategori ayrıntıları"
+    },
+    "Categories_Show_StatDepth": {
+        "en": "Depth",
+        "fa": "عمق",
+        "ru": "Глубина",
+        "tr": "Derinlik"
+    },
+    "Categories_Show_StatDirectChildren": {
+        "en": "Direct children",
+        "fa": "فرزندان مستقیم",
+        "ru": "Прямые потомки",
+        "tr": "Doğrudan alt öğeler"
+    },
+    "Categories_Show_StatAllDescendants": {
+        "en": "All descendants",
+        "fa": "همه نوادگان",
+        "ru": "Все потомки",
+        "tr": "Tüm alt öğeler"
+    },
+    "Categories_Show_StatTranslations": {
+        "en": "Translations",
+        "fa": "ترجمه‌ها",
+        "ru": "Переводы",
+        "tr": "Çeviriler"
+    },
+    "Categories_Show_InfoHeading": {
+        "en": "Category information",
+        "fa": "اطلاعات دسته‌بندی",
+        "ru": "Информация о категории",
+        "tr": "Kategori bilgileri"
+    },
+    "Categories_Show_InfoSubtitle": {
+        "en": "Technical information about this category.",
+        "fa": "اطلاعات فنی درباره این دسته‌بندی.",
+        "ru": "Техническая информация об этой категории.",
+        "tr": "Bu kategori hakkında teknik bilgiler."
+    },
+    "Categories_Show_FullPath": {
+        "en": "Full category path",
+        "fa": "مسیر کامل دسته‌بندی",
+        "ru": "Полный путь категории",
+        "tr": "Tam kategori yolu"
+    },
+    "Categories_Show_CategoryCode": {
+        "en": "Category code",
+        "fa": "کد دسته‌بندی",
+        "ru": "Код категории",
+        "tr": "Kategori kodu"
+    },
+    "Categories_Show_SortOrder": {
+        "en": "Sort order",
+        "fa": "ترتیب مرتب‌سازی",
+        "ru": "Порядок сортировки",
+        "tr": "Sıralama düzeni"
+    },
+    "Categories_Show_CreatedAt": {
+        "en": "Created at",
+        "fa": "ایجاد شده در",
+        "ru": "Создано",
+        "tr": "Oluşturulma"
+    },
+    "Categories_Show_TranslationsHeading": {
+        "en": "Translations",
+        "fa": "ترجمه‌ها",
+        "ru": "Переводы",
+        "tr": "Çeviriler"
+    },
+    "Categories_Show_TranslationsSubtitle": {
+        "en": "Manage localized names and slugs for this category.",
+        "fa": "نام‌ها و اسلاگ‌های بومی‌سازی‌شده برای این دسته‌بندی را مدیریت کنید.",
+        "ru": "Управляйте локализованными названиями и слагами этой категории.",
+        "tr": "Bu kategori için yerelleştirilmiş adları ve slug'ları yönetin."
+    },
+    "Categories_Show_LanguagesBadge": {
+        "en": "%count% languages",
+        "fa": "%count% زبان",
+        "ru": "%count% языков",
+        "tr": "%count% dil"
+    },
+    "Categories_Show_NoTranslations": {
+        "en": "No translations have been added yet.",
+        "fa": "هنوز هیچ ترجمه‌ای اضافه نشده است.",
+        "ru": "Переводы ещё не добавлены.",
+        "tr": "Henüz çeviri eklenmedi."
+    },
+    "Categories_Show_ColLanguage": {
+        "en": "Language",
+        "fa": "زبان",
+        "ru": "Язык",
+        "tr": "Dil"
+    },
+    "Categories_Show_ColName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "Categories_Show_ColSlug": {
+        "en": "Slug",
+        "fa": "اسلاگ",
+        "ru": "Слаг",
+        "tr": "Slug"
+    },
+    "Categories_Show_EditTranslationHeading": {
+        "en": "Add / edit translation",
+        "fa": "افزودن / ویرایش ترجمه",
+        "ru": "Добавить / изменить перевод",
+        "tr": "Çeviri ekle / düzenle"
+    },
+    "Categories_Show_EditTranslationSubtitle": {
+        "en": "Add a new language or update an existing translation.",
+        "fa": "یک زبان جدید اضافه کنید یا یک ترجمه موجود را به‌روزرسانی کنید.",
+        "ru": "Добавьте новый язык или обновите существующий перевод.",
+        "tr": "Yeni bir dil ekleyin veya mevcut bir çeviriyi güncelleyin."
+    },
+    "Categories_Show_FieldLanguage": {
+        "en": "Language",
+        "fa": "زبان",
+        "ru": "Язык",
+        "tr": "Dil"
+    },
+    "Categories_Show_FieldLanguageHelp": {
+        "en": "Example: en, fa, fa-IR",
+        "fa": "مثال: en، fa، fa-IR",
+        "ru": "Пример: en, fa, fa-IR",
+        "tr": "Örnek: en, fa, fa-IR"
+    },
+    "Categories_Show_FieldTranslatedName": {
+        "en": "Translated name",
+        "fa": "نام ترجمه‌شده",
+        "ru": "Переведённое название",
+        "tr": "Çevrilmiş ad"
+    },
+    "Categories_Show_FieldSlug": {
+        "en": "Slug",
+        "fa": "اسلاگ",
+        "ru": "Слаг",
+        "tr": "Slug"
+    },
+    "Categories_Show_FieldSlugPlaceholder": {
+        "en": "Leave empty to regenerate",
+        "fa": "برای تولید مجدد خالی بگذارید",
+        "ru": "Оставьте пустым для повторной генерации",
+        "tr": "Yeniden oluşturmak için boş bırakın"
+    },
+    "Categories_Show_FieldSlugHelp": {
+        "en": "Leave empty to generate automatically.",
+        "fa": "برای تولید خودکار خالی بگذارید.",
+        "ru": "Оставьте пустым для автоматической генерации.",
+        "tr": "Otomatik oluşturmak için boş bırakın."
+    },
+    "Categories_Show_SaveTranslation": {
+        "en": "Save translation",
+        "fa": "ذخیره ترجمه",
+        "ru": "Сохранить перевод",
+        "tr": "Çeviriyi kaydet"
+    },
+    "Categories_Show_MoveHeading": {
+        "en": "Move category",
+        "fa": "جابه‌جایی دسته‌بندی",
+        "ru": "Переместить категорию",
+        "tr": "Kategoriyi taşı"
+    },
+    "Categories_Show_MoveSubtitle": {
+        "en": "Change the parent category or adjust its position.",
+        "fa": "دسته‌بندی والد را تغییر دهید یا موقعیت آن را تنظیم کنید.",
+        "ru": "Измените родительскую категорию или скорректируйте её позицию.",
+        "tr": "Üst kategoriyi değiştirin veya konumunu ayarlayın."
+    },
+    "Categories_Show_NewParent": {
+        "en": "New parent category",
+        "fa": "دسته‌بندی والد جدید",
+        "ru": "Новая родительская категория",
+        "tr": "Yeni üst kategori"
+    },
+    "Categories_Show_MakeRoot": {
+        "en": "— Make root —",
+        "fa": "— تبدیل به ریشه —",
+        "ru": "— Сделать корневой —",
+        "tr": "— Kök yap —"
+    },
+    "Categories_Show_MoveButton": {
+        "en": "Move category",
+        "fa": "جابه‌جایی دسته‌بندی",
+        "ru": "Переместить категорию",
+        "tr": "Kategoriyi taşı"
+    },
+    "Categories_Show_MoveHelp": {
+        "en": "Make sure the selected parent is not this category or one of its descendants.",
+        "fa": "اطمینان حاصل کنید که والد انتخاب‌شده این دسته‌بندی یا یکی از نوادگان آن نباشد.",
+        "ru": "Убедитесь, что выбранный родитель не является этой категорией или одним из её потомков.",
+        "tr": "Seçilen üst öğenin bu kategori veya alt öğelerinden biri olmadığından emin olun."
+    },
+    "Categories_Show_ManageHeading": {
+        "en": "Category management",
+        "fa": "مدیریت دسته‌بندی",
+        "ru": "Управление категорией",
+        "tr": "Kategori yönetimi"
+    },
+    "Categories_Show_ManageSubtitle": {
+        "en": "Manage availability or permanently remove this category.",
+        "fa": "دسترسی را مدیریت کنید یا این دسته‌بندی را برای همیشه حذف کنید.",
+        "ru": "Управляйте доступностью или безвозвратно удалите эту категорию.",
+        "tr": "Kullanılabilirliği yönetin veya bu kategoriyi kalıcı olarak kaldırın."
+    },
+    "Categories_Show_StatusLabel": {
+        "en": "Category status",
+        "fa": "وضعیت دسته‌بندی",
+        "ru": "Статус категории",
+        "tr": "Kategori durumu"
+    },
+    "Categories_Show_StatusActiveText": {
+        "en": "This category is currently active.",
+        "fa": "این دسته‌بندی در حال حاضر فعال است.",
+        "ru": "Эта категория сейчас активна.",
+        "tr": "Bu kategori şu anda aktif."
+    },
+    "Categories_Show_StatusInactiveText": {
+        "en": "This category is currently inactive.",
+        "fa": "این دسته‌بندی در حال حاضر غیرفعال است.",
+        "ru": "Эта категория сейчас неактивна.",
+        "tr": "Bu kategori şu anda pasif."
+    },
+    "Categories_Show_Deactivate": {
+        "en": "Deactivate",
+        "fa": "غیرفعال کردن",
+        "ru": "Деактивировать",
+        "tr": "Devre dışı bırak"
+    },
+    "Categories_Show_Activate": {
+        "en": "Activate",
+        "fa": "فعال کردن",
+        "ru": "Активировать",
+        "tr": "Etkinleştir"
+    },
+    "Categories_Show_DeleteLabel": {
+        "en": "Delete category",
+        "fa": "حذف دسته‌بندی",
+        "ru": "Удалить категорию",
+        "tr": "Kategoriyi sil"
+    },
+    "Categories_Show_DeleteText": {
+        "en": "Permanently remove this category.",
+        "fa": "این دسته‌بندی را برای همیشه حذف کنید.",
+        "ru": "Безвозвратно удалить эту категорию.",
+        "tr": "Bu kategoriyi kalıcı olarak kaldırın."
+    },
+    "Categories_Show_DeleteButton": {
+        "en": "Delete category",
+        "fa": "حذف دسته‌بندی",
+        "ru": "Удалить категорию",
+        "tr": "Kategoriyi sil"
+    },
+    "Categories_Show_DeleteConfirm": {
+        "en": "Delete this category? This action cannot be undone.",
+        "fa": "این دسته‌بندی حذف شود؟ این عمل قابل بازگشت نیست.",
+        "ru": "Удалить эту категорию? Это действие нельзя отменить.",
+        "tr": "Bu kategori silinsin mi? Bu işlem geri alınamaz."
+    }
+        ,"Channels_Title": {
+        "en": "Channels",
+        "fa": "کانال‌ها",
+        "ru": "Каналы",
+        "tr": "Kanallar"
+    },
+    "Channels_Heading": {
+        "en": "Publishing channels",
+        "fa": "کانال‌های انتشار",
+        "ru": "Каналы публикации",
+        "tr": "Yayın kanalları"
+    },
+    "Channels_Subtitle": {
+        "en": "Manage where your products are published and monitor synchronization.",
+        "fa": "محل انتشار محصولات خود را مدیریت کنید و همگام‌سازی را پایش کنید.",
+        "ru": "Управляйте местами публикации продуктов и отслеживайте синхронизацию.",
+        "tr": "Ürünlerinizin yayınlandığı yerleri yönetin ve senkronizasyonu izleyin."
+    },
+    "Channels_New": {
+        "en": "New channel",
+        "fa": "کانال جدید",
+        "ru": "Новый канал",
+        "tr": "Yeni kanal"
+    },
+    "Channels_Close": {
+        "en": "Close",
+        "fa": "بستن",
+        "ru": "Закрыть",
+        "tr": "Kapat"
+    },
+    "Channels_EmptyTitle": {
+        "en": "No publishing channels yet",
+        "fa": "هنوز کانال انتشاری وجود ندارد",
+        "ru": "Каналов публикации пока нет",
+        "tr": "Henüz yayın kanalı yok"
+    },
+    "Channels_EmptyText": {
+        "en": "Connect your first sales channel to start publishing products to marketplaces, stores, and other sales surfaces.",
+        "fa": "اولین کانال فروش خود را متصل کنید تا انتشار محصولات در بازارها، فروشگاه‌ها و سایر سطوح فروش را آغاز کنید.",
+        "ru": "Подключите первый канал продаж, чтобы начать публиковать продукты на маркетплейсах, в магазинах и на других торговых площадках.",
+        "tr": "Ürünleri pazar yerlerine, mağazalara ve diğer satış yüzeylerine yayınlamaya başlamak için ilk satış kanalınızı bağlayın."
+    },
+    "Channels_CreateFirst": {
+        "en": "Create your first channel",
+        "fa": "اولین کانال خود را ایجاد کنید",
+        "ru": "Создайте свой первый канал",
+        "tr": "İlk kanalınızı oluşturun"
+    },
+    "Channels_YourChannels": {
+        "en": "Your channels",
+        "fa": "کانال‌های شما",
+        "ru": "Ваши каналы",
+        "tr": "Kanallarınız"
+    },
+    "Channels_Overview": {
+        "en": "Publishing overview",
+        "fa": "نمای کلی انتشار",
+        "ru": "Обзор публикации",
+        "tr": "Yayın genel bakışı"
+    },
+    "Channels_ColChannel": {
+        "en": "Channel",
+        "fa": "کانال",
+        "ru": "Канал",
+        "tr": "Kanal"
+    },
+    "Channels_ColType": {
+        "en": "Type",
+        "fa": "نوع",
+        "ru": "Тип",
+        "tr": "Tür"
+    },
+    "Channels_ColStatus": {
+        "en": "Status",
+        "fa": "وضعیت",
+        "ru": "Статус",
+        "tr": "Durum"
+    },
+    "Channels_ColProducts": {
+        "en": "Products",
+        "fa": "محصولات",
+        "ru": "Продукты",
+        "tr": "Ürünler"
+    },
+    "Channels_ColSynchronization": {
+        "en": "Synchronization",
+        "fa": "همگام‌سازی",
+        "ru": "Синхронизация",
+        "tr": "Senkronizasyon"
+    },
+    "Channels_StatusActive": {
+        "en": "Active",
+        "fa": "فعال",
+        "ru": "Активен",
+        "tr": "Aktif"
+    },
+    "Channels_StatusInactive": {
+        "en": "Inactive",
+        "fa": "غیرفعال",
+        "ru": "Неактивен",
+        "tr": "Pasif"
+    },
+    "Channels_Synced": {
+        "en": "Synced",
+        "fa": "همگام‌شده",
+        "ru": "Синхронизировано",
+        "tr": "Senkronize edildi"
+    },
+    "Channels_Pending": {
+        "en": "Pending",
+        "fa": "در انتظار",
+        "ru": "В ожидании",
+        "tr": "Beklemede"
+    },
+    "Channels_Failed": {
+        "en": "Failed",
+        "fa": "ناموفق",
+        "ru": "Ошибка",
+        "tr": "Başarısız"
+    },
+    "Channels_NoProductsPublished": {
+        "en": "No products published",
+        "fa": "هیچ محصولی منتشر نشده است",
+        "ru": "Нет опубликованных продуктов",
+        "tr": "Yayınlanmış ürün yok"
+    },
+    "Channels_Open": {
+        "en": "Open",
+        "fa": "باز کردن",
+        "ru": "Открыть",
+        "tr": "Aç"
+    }
+        ,"Channels_New_PageTitle": {
+        "en": "New Channel",
+        "fa": "کانال جدید",
+        "ru": "Новый канал",
+        "tr": "Yeni Kanal"
+    },
+    "Channels_New_Heading": {
+        "en": "New channel",
+        "fa": "کانال جدید",
+        "ru": "Новый канал",
+        "tr": "Yeni kanal"
+    },
+    "Channels_New_FieldCode": {
+        "en": "Code *",
+        "fa": "کد *",
+        "ru": "Код *",
+        "tr": "Kod *"
+    },
+    "Channels_New_FieldCodePlaceholder": {
+        "en": "amazon-de, b2c-web",
+        "fa": "amazon-de، b2c-web",
+        "ru": "amazon-de, b2c-web",
+        "tr": "amazon-de, b2c-web"
+    },
+    "Channels_New_FieldName": {
+        "en": "Name *",
+        "fa": "نام *",
+        "ru": "Имя *",
+        "tr": "Ad *"
+    },
+    "Channels_New_FieldNamePlaceholder": {
+        "en": "Amazon Germany",
+        "fa": "Amazon Germany",
+        "ru": "Amazon Germany",
+        "tr": "Amazon Germany"
+    },
+    "Channels_New_FieldType": {
+        "en": "Type *",
+        "fa": "نوع *",
+        "ru": "Тип *",
+        "tr": "Tür *"
+    },
+    "Channels_New_FieldBaseUrl": {
+        "en": "Base URL",
+        "fa": "نشانی پایه",
+        "ru": "Базовый URL",
+        "tr": "Temel URL"
+    },
+    "Channels_New_FieldSortOrder": {
+        "en": "Sort order",
+        "fa": "ترتیب مرتب‌سازی",
+        "ru": "Порядок сортировки",
+        "tr": "Sıralama düzeni"
+    },
+    "Channels_New_Submit": {
+        "en": "Create",
+        "fa": "ایجاد",
+        "ru": "Создать",
+        "tr": "Oluştur"
+    },
+    "Channels_New_Cancel": {
+        "en": "Cancel",
+        "fa": "انصراف",
+        "ru": "Отмена",
+        "tr": "İptal"
+    }
+        ,"Channels_Show_PageTitle": {
+        "en": "%name% — Channel",
+        "fa": "%name% — کانال",
+        "ru": "%name% — Канал",
+        "tr": "%name% — Kanal"
+    },
+    "Channels_Show_Back": {
+        "en": "Back to channels",
+        "fa": "بازگشت به کانال‌ها",
+        "ru": "Назад к каналам",
+        "tr": "Kanallara dön"
+    },
+    "Channels_Show_OverviewSubtitle": {
+        "en": "Product distribution and synchronization status.",
+        "fa": "وضعیت توزیع محصولات و همگام‌سازی.",
+        "ru": "Распределение продуктов и статус синхронизации.",
+        "tr": "Ürün dağıtımı ve senkronizasyon durumu."
+    },
+    "Channels_Show_TotalProducts": {
+        "en": "Total products",
+        "fa": "کل محصولات",
+        "ru": "Всего продуктов",
+        "tr": "Toplam ürün"
+    },
+    "Channels_Show_InfoHeading": {
+        "en": "Channel information",
+        "fa": "اطلاعات کانال",
+        "ru": "Информация о канале",
+        "tr": "Kanal bilgileri"
+    },
+    "Channels_Show_InfoSubtitle": {
+        "en": "Current endpoint and configuration details.",
+        "fa": "جزئیات نقطه پایانی و پیکربندی فعلی.",
+        "ru": "Текущая конечная точка и детали конфигурации.",
+        "tr": "Mevcut uç nokta ve yapılandırma ayrıntıları."
+    },
+    "Channels_Show_NoBaseUrl": {
+        "en": "No base URL configured",
+        "fa": "هیچ نشانی پایه‌ای پیکربندی نشده است",
+        "ru": "Базовый URL не настроен",
+        "tr": "Temel URL yapılandırılmadı"
+    },
+    "Channels_Show_ConfigHeading": {
+        "en": "Channel configuration",
+        "fa": "پیکربندی کانال",
+        "ru": "Конфигурация канала",
+        "tr": "Kanal yapılandırması"
+    },
+    "Channels_Show_ConfigSubtitle": {
+        "en": "Update the channel's identity, destination, and publishing settings.",
+        "fa": "هویت، مقصد و تنظیمات انتشار کانال را به‌روزرسانی کنید.",
+        "ru": "Обновите идентификацию канала, назначение и настройки публикации.",
+        "tr": "Kanalın kimliğini, hedefini ve yayın ayarlarını güncelleyin."
+    },
+    "Channels_Show_FieldName": {
+        "en": "Channel name",
+        "fa": "نام کانال",
+        "ru": "Название канала",
+        "tr": "Kanal adı"
+    },
+    "Channels_Show_FieldNamePlaceholder": {
+        "en": "e.g. Main webshop",
+        "fa": "مثلاً فروشگاه اصلی",
+        "ru": "например, Основной интернет-магазин",
+        "tr": "ör. Ana web mağazası"
+    },
+    "Channels_Show_FieldNameHelp": {
+        "en": "A recognizable name for this publishing destination.",
+        "fa": "نامی قابل‌شناسایی برای این مقصد انتشار.",
+        "ru": "Узнаваемое название для этого места публикации.",
+        "tr": "Bu yayın hedefi için tanınabilir bir ad."
+    },
+    "Channels_Show_FieldType": {
+        "en": "Channel type",
+        "fa": "نوع کانال",
+        "ru": "Тип канала",
+        "tr": "Kanal türü"
+    },
+    "Channels_Show_FieldTypeHelp": {
+        "en": "Defines the kind of sales surface.",
+        "fa": "نوع سطح فروش را تعیین می‌کند.",
+        "ru": "Определяет тип торговой площадки.",
+        "tr": "Satış yüzeyinin türünü tanımlar."
+    },
+    "Channels_Show_FieldBaseUrlHelp": {
+        "en": "The destination URL associated with this channel.",
+        "fa": "نشانی اینترنتی مقصد مرتبط با این کانال.",
+        "ru": "URL назначения, связанный с этим каналом.",
+        "tr": "Bu kanalla ilişkili hedef URL."
+    },
+    "Channels_Show_FieldSortOrderHelp": {
+        "en": "Controls display order.",
+        "fa": "ترتیب نمایش را کنترل می‌کند.",
+        "ru": "Управляет порядком отображения.",
+        "tr": "Görüntüleme sırasını kontrol eder."
+    },
+    "Channels_Show_ActiveLabel": {
+        "en": "Channel active",
+        "fa": "کانال فعال",
+        "ru": "Канал активен",
+        "tr": "Kanal aktif"
+    },
+    "Channels_Show_ActiveHelp": {
+        "en": "Enable or disable this publishing channel.",
+        "fa": "این کانال انتشار را فعال یا غیرفعال کنید.",
+        "ru": "Включите или отключите этот канал публикации.",
+        "tr": "Bu yayın kanalını etkinleştirin veya devre dışı bırakın."
+    },
+    "Channels_Show_Save": {
+        "en": "Save changes",
+        "fa": "ذخیره تغییرات",
+        "ru": "Сохранить изменения",
+        "tr": "Değişiklikleri kaydet"
+    },
+    "Channels_Show_DeleteHeading": {
+        "en": "Delete channel",
+        "fa": "حذف کانال",
+        "ru": "Удалить канал",
+        "tr": "Kanalı sil"
+    },
+    "Channels_Show_DeleteText": {
+        "en": "Permanently remove this channel. Deletion will fail if products are still published to it.",
+        "fa": "این کانال را برای همیشه حذف کنید. اگر محصولاتی هنوز به آن منتشر شده باشند، حذف ناموفق خواهد بود.",
+        "ru": "Безвозвратно удалить этот канал. Удаление не удастся, если продукты всё ещё опубликованы в нём.",
+        "tr": "Bu kanalı kalıcı olarak kaldırın. Ürünler hâlâ bu kanala yayınlanmışsa silme başarısız olur."
+    },
+    "Channels_Show_DeleteButton": {
+        "en": "Delete channel",
+        "fa": "حذف کانال",
+        "ru": "Удалить канал",
+        "tr": "Kanalı sil"
+    },
+    "Channels_Show_DeleteConfirm": {
+        "en": "Delete this channel? Fails if products are still published to it.",
+        "fa": "این کانال حذف شود؟ اگر محصولاتی هنوز به آن منتشر شده باشند، ناموفق خواهد بود.",
+        "ru": "Удалить этот канал? Не удастся, если продукты всё ещё опубликованы в нём.",
+        "tr": "Bu kanal silinsin mi? Ürünler hâlâ bu kanala yayınlanmışsa başarısız olur."
+    }
+        ,"CustomClasses_Title": {
+        "en": "Custom Classes",
+        "fa": "کلاس‌های سفارشی",
+        "ru": "Пользовательские классы",
+        "tr": "Özel Sınıflar"
+    },
+    "CustomClasses_Heading": {
+        "en": "Custom classes",
+        "fa": "کلاس‌های سفارشی",
+        "ru": "Пользовательские классы",
+        "tr": "Özel sınıflar"
+    },
+    "CustomClasses_Subtitle": {
+        "en": "Define reusable product classifications and organize their features.",
+        "fa": "طبقه‌بندی‌های قابل استفاده مجدد محصول را تعریف کنید و ویژگی‌های آن‌ها را سازماندهی کنید.",
+        "ru": "Определяйте переиспользуемые классификации продуктов и организуйте их характеристики.",
+        "tr": "Yeniden kullanılabilir ürün sınıflandırmaları tanımlayın ve özelliklerini düzenleyin."
+    },
+    "CustomClasses_New": {
+        "en": "New class",
+        "fa": "کلاس جدید",
+        "ru": "Новый класс",
+        "tr": "Yeni sınıf"
+    },
+    "CustomClasses_Close": {
+        "en": "Close",
+        "fa": "بستن",
+        "ru": "Закрыть",
+        "tr": "Kapat"
+    },
+    "CustomClasses_ToolbarHeading": {
+        "en": "Class definitions",
+        "fa": "تعاریف کلاس",
+        "ru": "Определения классов",
+        "tr": "Sınıf tanımları"
+    },
+    "CustomClasses_ToolbarSubtitle": {
+        "en": "Manage your product data structures.",
+        "fa": "ساختارهای داده محصول خود را مدیریت کنید.",
+        "ru": "Управляйте структурами данных продуктов.",
+        "tr": "Ürün veri yapılarınızı yönetin."
+    },
+    "CustomClasses_ShowDeprecated": {
+        "en": "Show deprecated",
+        "fa": "نمایش منسوخ‌شده‌ها",
+        "ru": "Показать устаревшие",
+        "tr": "Kullanımdan kaldırılanları göster"
+    },
+    "CustomClasses_ShowDeprecatedHelp": {
+        "en": "Include archived class definitions",
+        "fa": "تعاریف کلاس بایگانی‌شده را شامل شود",
+        "ru": "Включить архивные определения классов",
+        "tr": "Arşivlenmiş sınıf tanımlarını dahil et"
+    },
+    "CustomClasses_EmptyTitleFiltered": {
+        "en": "No classes found",
+        "fa": "کلاسی یافت نشد",
+        "ru": "Классы не найдены",
+        "tr": "Sınıf bulunamadı"
+    },
+    "CustomClasses_EmptyTitleDefault": {
+        "en": "No custom classes yet",
+        "fa": "هنوز کلاس سفارشی‌ای وجود ندارد",
+        "ru": "Пользовательских классов пока нет",
+        "tr": "Henüz özel sınıf yok"
+    },
+    "CustomClasses_EmptyTextFiltered": {
+        "en": "There are no classes matching this view. Create a new class to get started.",
+        "fa": "هیچ کلاسی با این نما مطابقت ندارد. برای شروع یک کلاس جدید ایجاد کنید.",
+        "ru": "Нет классов, соответствующих этому представлению. Создайте новый класс, чтобы начать.",
+        "tr": "Bu görünümle eşleşen sınıf yok. Başlamak için yeni bir sınıf oluşturun."
+    },
+    "CustomClasses_EmptyTextDefault": {
+        "en": "Create your first class to define reusable features and organize product data.",
+        "fa": "اولین کلاس خود را ایجاد کنید تا ویژگی‌های قابل استفاده مجدد را تعریف کنید و داده‌های محصول را سازماندهی کنید.",
+        "ru": "Создайте свой первый класс, чтобы определить переиспользуемые характеристики и организовать данные продуктов.",
+        "tr": "Yeniden kullanılabilir özellikler tanımlamak ve ürün verilerini düzenlemek için ilk sınıfınızı oluşturun."
+    },
+    "CustomClasses_CreateFirst": {
+        "en": "Create your first class",
+        "fa": "اولین کلاس خود را ایجاد کنید",
+        "ru": "Создайте свой первый класс",
+        "tr": "İlk sınıfınızı oluşturun"
+    },
+    "CustomClasses_YourClasses": {
+        "en": "Your classes",
+        "fa": "کلاس‌های شما",
+        "ru": "Ваши классы",
+        "tr": "Sınıflarınız"
+    },
+    "CustomClasses_IncludingDeprecated": {
+        "en": "Including deprecated classes",
+        "fa": "شامل کلاس‌های منسوخ‌شده",
+        "ru": "Включая устаревшие классы",
+        "tr": "Kullanımdan kaldırılan sınıflar dahil"
+    },
+    "CustomClasses_ActiveDefinitions": {
+        "en": "Active class definitions",
+        "fa": "تعاریف کلاس فعال",
+        "ru": "Активные определения классов",
+        "tr": "Aktif sınıf tanımları"
+    },
+    "CustomClasses_ColClass": {
+        "en": "Class",
+        "fa": "کلاس",
+        "ru": "Класс",
+        "tr": "Sınıf"
+    },
+    "CustomClasses_ColFeatures": {
+        "en": "Features",
+        "fa": "ویژگی‌ها",
+        "ru": "Характеристики",
+        "tr": "Özellikler"
+    },
+    "CustomClasses_ColProducts": {
+        "en": "Products",
+        "fa": "محصولات",
+        "ru": "Продукты",
+        "tr": "Ürünler"
+    },
+    "CustomClasses_ColStatus": {
+        "en": "Status",
+        "fa": "وضعیت",
+        "ru": "Статус",
+        "tr": "Durum"
+    },
+    "CustomClasses_StatusDeprecated": {
+        "en": "Deprecated",
+        "fa": "منسوخ‌شده",
+        "ru": "Устарел",
+        "tr": "Kullanımdan kaldırıldı"
+    },
+    "CustomClasses_StatusActive": {
+        "en": "Active",
+        "fa": "فعال",
+        "ru": "Активен",
+        "tr": "Aktif"
+    },
+    "CustomClasses_Open": {
+        "en": "Open",
+        "fa": "باز کردن",
+        "ru": "Открыть",
+        "tr": "Aç"
+    }
+    ,"CustomClasses_New_PageTitle": {
+        "en": "New Custom Class",
+        "fa": "کلاس سفارشی جدید",
+        "ru": "Новый пользовательский класс",
+        "tr": "Yeni Özel Sınıf"
+    },
+    "CustomClasses_New_Heading": {
+        "en": "New custom class",
+        "fa": "کلاس سفارشی جدید",
+        "ru": "Новый пользовательский класс",
+        "tr": "Yeni özel sınıf"
+    },
+    "CustomClasses_New_FieldCode": {
+        "en": "Code",
+        "fa": "کد",
+        "ru": "Код",
+        "tr": "Kod"
+    },
+    "CustomClasses_New_FieldCodePlaceholder": {
+        "en": "e.g. ELECTRONICS, FURNITURE",
+        "fa": "مثلاً ELECTRONICS، FURNITURE",
+        "ru": "например, ELECTRONICS, FURNITURE",
+        "tr": "ör. ELECTRONICS, FURNITURE"
+    },
+    "CustomClasses_New_FieldCodeHelp": {
+        "en": "Uppercase letters, digits, dash, underscore. Unique per workstation.",
+        "fa": "حروف بزرگ، ارقام، خط تیره، زیرخط. منحصربه‌فرد در هر ایستگاه کاری.",
+        "ru": "Заглавные буквы, цифры, дефис, подчёркивание. Уникально для каждой рабочей станции.",
+        "tr": "Büyük harfler, rakamlar, tire, alt çizgi. Her iş istasyonu için benzersiz."
+    },
+    "CustomClasses_New_FieldName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "CustomClasses_New_FieldDescription": {
+        "en": "Description",
+        "fa": "توضیحات",
+        "ru": "Описание",
+        "tr": "Açıklama"
+    },
+    "CustomClasses_New_Submit": {
+        "en": "Create",
+        "fa": "ایجاد",
+        "ru": "Создать",
+        "tr": "Oluştur"
+    },
+    "CustomClasses_New_Cancel": {
+        "en": "Cancel",
+        "fa": "انصراف",
+        "ru": "Отмена",
+        "tr": "İptal"
+    }
+        ,"CustomClasses_Show_PageTitle": {
+        "en": "%name% — Custom Class",
+        "fa": "%name% — کلاس سفارشی",
+        "ru": "%name% — Пользовательский класс",
+        "tr": "%name% — Özel Sınıf"
+    },
+    "CustomClasses_Show_Back": {
+        "en": "Back to classes",
+        "fa": "بازگشت به کلاس‌ها",
+        "ru": "Назад к классам",
+        "tr": "Sınıflara dön"
+    },
+    "CustomClasses_Show_NoDescription": {
+        "en": "No description has been added to this class.",
+        "fa": "هیچ توضیحی برای این کلاس اضافه نشده است.",
+        "ru": "К этому классу не добавлено описание.",
+        "tr": "Bu sınıfa açıklama eklenmedi."
+    },
+    "CustomClasses_Show_AttachedProducts": {
+        "en": "Attached products",
+        "fa": "محصولات پیوست‌شده",
+        "ru": "Прикреплённые продукты",
+        "tr": "Bağlı ürünler"
+    },
+    "CustomClasses_Show_ClassIdentifier": {
+        "en": "Class identifier",
+        "fa": "شناسه کلاس",
+        "ru": "Идентификатор класса",
+        "tr": "Sınıf tanımlayıcısı"
+    },
+    "CustomClasses_Show_SettingsHeading": {
+        "en": "Class settings",
+        "fa": "تنظیمات کلاس",
+        "ru": "Настройки класса",
+        "tr": "Sınıf ayarları"
+    },
+    "CustomClasses_Show_SettingsSubtitle": {
+        "en": "Edit the class name, description, and lifecycle status.",
+        "fa": "نام، توضیحات و وضعیت چرخه عمر کلاس را ویرایش کنید.",
+        "ru": "Измените название класса, описание и статус жизненного цикла.",
+        "tr": "Sınıf adını, açıklamasını ve yaşam döngüsü durumunu düzenleyin."
+    },
+    "CustomClasses_Show_FieldClassName": {
+        "en": "Class name",
+        "fa": "نام کلاس",
+        "ru": "Название класса",
+        "tr": "Sınıf adı"
+    },
+    "CustomClasses_Show_FieldClassStatus": {
+        "en": "Class status",
+        "fa": "وضعیت کلاس",
+        "ru": "Статус класса",
+        "tr": "Sınıf durumu"
+    },
+    "CustomClasses_Show_DeprecatedHelp": {
+        "en": "Cannot be newly attached to products.",
+        "fa": "نمی‌توان آن را به محصولات جدید پیوست کرد.",
+        "ru": "Нельзя прикрепить к новым продуктам.",
+        "tr": "Yeni ürünlere bağlanamaz."
+    },
+    "CustomClasses_Show_DescriptionPlaceholder": {
+        "en": "Describe what this class is used for...",
+        "fa": "توضیح دهید این کلاس برای چه چیزی استفاده می‌شود...",
+        "ru": "Опишите, для чего используется этот класс...",
+        "tr": "Bu sınıfın ne için kullanıldığını açıklayın..."
+    },
+    "CustomClasses_Show_SaveSettings": {
+        "en": "Save class settings",
+        "fa": "ذخیره تنظیمات کلاس",
+        "ru": "Сохранить настройки класса",
+        "tr": "Sınıf ayarlarını kaydet"
+    },
+    "CustomClasses_Show_FeaturesSubtitle": {
+        "en": "Define the attributes and properties available to products in this class.",
+        "fa": "ویژگی‌ها و خصوصیات موجود برای محصولات این کلاس را تعریف کنید.",
+        "ru": "Определите атрибуты и свойства, доступные продуктам этого класса.",
+        "tr": "Bu sınıftaki ürünler için kullanılabilir öznitelikleri ve özellikleri tanımlayın."
+    },
+    "CustomClasses_Show_NoFeaturesTitle": {
+        "en": "No features defined yet",
+        "fa": "هنوز ویژگی‌ای تعریف نشده است",
+        "ru": "Характеристики ещё не определены",
+        "tr": "Henüz özellik tanımlanmadı"
+    },
+    "CustomClasses_Show_NoFeaturesText": {
+        "en": "Add your first feature below to start defining product data.",
+        "fa": "برای شروع تعریف داده‌های محصول، اولین ویژگی خود را در زیر اضافه کنید.",
+        "ru": "Добавьте свою первую характеристику ниже, чтобы начать определять данные продукта.",
+        "tr": "Ürün verilerini tanımlamaya başlamak için aşağıya ilk özelliğinizi ekleyin."
+    },
+    "CustomClasses_Show_Required": {
+        "en": "Required",
+        "fa": "الزامی",
+        "ru": "Обязательно",
+        "tr": "Zorunlu"
+    },
+    "CustomClasses_Show_Filterable": {
+        "en": "Filterable",
+        "fa": "قابل فیلتر",
+        "ru": "Фильтруемый",
+        "tr": "Filtrelenebilir"
+    },
+    "CustomClasses_Show_Comparable": {
+        "en": "Comparable",
+        "fa": "قابل مقایسه",
+        "ru": "Сравнимый",
+        "tr": "Karşılaştırılabilir"
+    },
+    "CustomClasses_Show_RemoveFeature": {
+        "en": "Remove feature",
+        "fa": "حذف ویژگی",
+        "ru": "Удалить характеристику",
+        "tr": "Özelliği kaldır"
+    },
+    "CustomClasses_Show_Remove": {
+        "en": "Remove",
+        "fa": "حذف",
+        "ru": "Удалить",
+        "tr": "Kaldır"
+    },
+    "CustomClasses_Show_EditFeature": {
+        "en": "Edit feature settings",
+        "fa": "ویرایش تنظیمات ویژگی",
+        "ru": "Изменить настройки характеристики",
+        "tr": "Özellik ayarlarını düzenle"
+    },
+    "CustomClasses_Show_FieldLabel": {
+        "en": "Label",
+        "fa": "برچسب",
+        "ru": "Метка",
+        "tr": "Etiket"
+    },
+    "CustomClasses_Show_FieldType": {
+        "en": "Type",
+        "fa": "نوع",
+        "ru": "Тип",
+        "tr": "Tür"
+    },
+    "CustomClasses_Show_FieldUnit": {
+        "en": "Unit",
+        "fa": "واحد",
+        "ru": "Единица",
+        "tr": "Birim"
+    },
+    "CustomClasses_Show_FieldHelpText": {
+        "en": "Help text",
+        "fa": "متن راهنما",
+        "ru": "Текст подсказки",
+        "tr": "Yardım metni"
+    },
+    "CustomClasses_Show_SaveFeature": {
+        "en": "Save feature",
+        "fa": "ذخیره ویژگی",
+        "ru": "Сохранить характеристику",
+        "tr": "Özelliği kaydet"
+    },
+    "CustomClasses_Show_AllowedValues": {
+        "en": "Allowed values",
+        "fa": "مقادیر مجاز",
+        "ru": "Допустимые значения",
+        "tr": "İzin verilen değerler"
+    },
+    "CustomClasses_Show_AllowedValuesSubtitle": {
+        "en": "Manage the selectable values for this feature.",
+        "fa": "مقادیر قابل انتخاب برای این ویژگی را مدیریت کنید.",
+        "ru": "Управляйте выбираемыми значениями для этой характеристики.",
+        "tr": "Bu özellik için seçilebilir değerleri yönetin."
+    },
+    "CustomClasses_Show_NoValues": {
+        "en": "No allowed values defined yet.",
+        "fa": "هنوز مقدار مجازی تعریف نشده است.",
+        "ru": "Допустимые значения ещё не определены.",
+        "tr": "Henüz izin verilen değer tanımlanmadı."
+    },
+    "CustomClasses_Show_RemoveValue": {
+        "en": "Remove value",
+        "fa": "حذف مقدار",
+        "ru": "Удалить значение",
+        "tr": "Değeri kaldır"
+    },
+    "CustomClasses_Show_RemoveValueAria": {
+        "en": "Remove %label%",
+        "fa": "حذف %label%",
+        "ru": "Удалить %label%",
+        "tr": "%label% kaldır"
+    },
+    "CustomClasses_Show_ValueCode": {
+        "en": "Value code",
+        "fa": "کد مقدار",
+        "ru": "Код значения",
+        "tr": "Değer kodu"
+    },
+    "CustomClasses_Show_ValueLabel": {
+        "en": "Value label",
+        "fa": "برچسب مقدار",
+        "ru": "Метка значения",
+        "tr": "Değer etiketi"
+    },
+    "CustomClasses_Show_ValueCodePlaceholder": {
+        "en": "e.g. RED",
+        "fa": "مثلاً RED",
+        "ru": "например, RED",
+        "tr": "ör. RED"
+    },
+    "CustomClasses_Show_ValueLabelPlaceholder": {
+        "en": "e.g. Red",
+        "fa": "مثلاً قرمز",
+        "ru": "например, Красный",
+        "tr": "ör. Kırmızı"
+    },
+    "CustomClasses_Show_AddValue": {
+        "en": "Add value",
+        "fa": "افزودن مقدار",
+        "ru": "Добавить значение",
+        "tr": "Değer ekle"
+    },
+    "CustomClasses_Show_AddFeatureHeading": {
+        "en": "Add feature",
+        "fa": "افزودن ویژگی",
+        "ru": "Добавить характеристику",
+        "tr": "Özellik ekle"
+    },
+    "CustomClasses_Show_AddFeatureSubtitle": {
+        "en": "Create a new attribute for products belonging to this class.",
+        "fa": "ویژگی جدیدی برای محصولات متعلق به این کلاس ایجاد کنید.",
+        "ru": "Создайте новый атрибут для продуктов, принадлежащих этому классу.",
+        "tr": "Bu sınıfa ait ürünler için yeni bir öznitelik oluşturun."
+    },
+    "CustomClasses_Show_FieldFeatureCode": {
+        "en": "Feature code",
+        "fa": "کد ویژگی",
+        "ru": "Код характеристики",
+        "tr": "Özellik kodu"
+    },
+    "CustomClasses_Show_FieldFeatureCodeHelp": {
+        "en": "Unique identifier for this feature.",
+        "fa": "شناسه منحصربه‌فرد برای این ویژگی.",
+        "ru": "Уникальный идентификатор для этой характеристики.",
+        "tr": "Bu özellik için benzersiz tanımlayıcı."
+    },
+    "CustomClasses_Show_FieldFeatureLabelPlaceholder": {
+        "en": "Color",
+        "fa": "رنگ",
+        "ru": "Цвет",
+        "tr": "Renk"
+    },
+    "CustomClasses_Show_FieldFeatureType": {
+        "en": "Feature type",
+        "fa": "نوع ویژگی",
+        "ru": "Тип характеристики",
+        "tr": "Özellik türü"
+    },
+    "CustomClasses_Show_UnitPlaceholder": {
+        "en": "e.g. V, W, mm",
+        "fa": "مثلاً V، W، mm",
+        "ru": "например, В, Вт, мм",
+        "tr": "ör. V, W, mm"
+    },
+    "CustomClasses_Show_HelpTextPlaceholder": {
+        "en": "Optional instructions or explanation for this feature.",
+        "fa": "دستورالعمل‌ها یا توضیحات اختیاری برای این ویژگی.",
+        "ru": "Необязательные инструкции или пояснения для этой характеристики.",
+        "tr": "Bu özellik için isteğe bağlı talimatlar veya açıklama."
+    },
+    "CustomClasses_Show_AddFeatureButton": {
+        "en": "Add feature",
+        "fa": "افزودن ویژگی",
+        "ru": "Добавить характеристику",
+        "tr": "Özellik ekle"
+    },
+    "CustomClasses_Show_DeleteHeading": {
+        "en": "Delete custom class",
+        "fa": "حذف کلاس سفارشی",
+        "ru": "Удалить пользовательский класс",
+        "tr": "Özel sınıfı sil"
+    },
+    "CustomClasses_Show_DeleteText": {
+        "en": "Permanently delete this class definition. Make sure you understand the impact on associated features and products before proceeding.",
+        "fa": "این تعریف کلاس را برای همیشه حذف کنید. قبل از ادامه، مطمئن شوید که تأثیر آن بر ویژگی‌ها و محصولات مرتبط را درک می‌کنید.",
+        "ru": "Безвозвратно удалить это определение класса. Перед продолжением убедитесь, что понимаете последствия для связанных характеристик и продуктов.",
+        "tr": "Bu sınıf tanımını kalıcı olarak silin. Devam etmeden önce ilişkili özellikler ve ürünler üzerindeki etkiyi anladığınızdan emin olun."
+    },
+    "CustomClasses_Show_DeleteButton": {
+        "en": "Delete class",
+        "fa": "حذف کلاس",
+        "ru": "Удалить класс",
+        "tr": "Sınıfı sil"
+    },
+    "CustomClasses_Show_DeleteConfirm": {
+        "en": "Delete this class permanently?",
+        "fa": "این کلاس برای همیشه حذف شود؟",
+        "ru": "Удалить этот класс безвозвратно?",
+        "tr": "Bu sınıf kalıcı olarak silinsin mi?"
+    }
+        ,"Manufacturers_Title": {
+        "en": "Manufacturers",
+        "fa": "تولیدکنندگان",
+        "ru": "Производители",
+        "tr": "Üreticiler"
+    },
+    "Manufacturers_Subtitle": {
+        "en": "Manage manufacturer records and their associated brands.",
+        "fa": "سوابق تولیدکنندگان و برندهای مرتبط با آن‌ها را مدیریت کنید.",
+        "ru": "Управляйте записями производителей и связанными с ними брендами.",
+        "tr": "Üretici kayıtlarını ve ilişkili markalarını yönetin."
+    },
+    "Manufacturers_New": {
+        "en": "New manufacturer",
+        "fa": "تولیدکننده جدید",
+        "ru": "Новый производитель",
+        "tr": "Yeni üretici"
+    },
+    "Manufacturers_CreateFirst": {
+        "en": "Create first manufacturer",
+        "fa": "ایجاد اولین تولیدکننده",
+        "ru": "Создать первого производителя",
+        "tr": "İlk üreticiyi oluştur"
+    },
+    "Manufacturers_EmptyTitle": {
+        "en": "No manufacturers yet",
+        "fa": "هنوز تولیدکننده‌ای وجود ندارد",
+        "ru": "Производителей пока нет",
+        "tr": "Henüz üretici yok"
+    },
+    "Manufacturers_EmptyText": {
+        "en": "Your manufacturer registry is currently empty. Create your first manufacturer to start organizing brands.",
+        "fa": "دفتر تولیدکنندگان شما در حال حاضر خالی است. اولین تولیدکننده خود را ایجاد کنید تا سازماندهی برندها را آغاز کنید.",
+        "ru": "Ваш реестр производителей в настоящее время пуст. Создайте первого производителя, чтобы начать организовывать бренды.",
+        "tr": "Üretici kayıt defteriniz şu anda boş. Markaları düzenlemeye başlamak için ilk üreticinizi oluşturun."
+    },
+    "Manufacturers_Count": {
+        "en": "manufacturer|manufacturers",
+        "fa": "تولیدکننده|تولیدکننده",
+        "ru": "производитель|производителя|производителей",
+        "tr": "üretici|üretici"
+    },
+    "Manufacturers_RegistryNote": {
+        "en": "Manufacturer registry",
+        "fa": "دفتر تولیدکنندگان",
+        "ru": "Реестр производителей",
+        "tr": "Üretici kayıt defteri"
+    },
+    "Manufacturers_ColManufacturer": {
+        "en": "Manufacturer",
+        "fa": "تولیدکننده",
+        "ru": "Производитель",
+        "tr": "Üretici"
+    },
+    "Manufacturers_ColCountry": {
+        "en": "Country",
+        "fa": "کشور",
+        "ru": "Страна",
+        "tr": "Ülke"
+    },
+    "Manufacturers_ColExternalId": {
+        "en": "External ID",
+        "fa": "شناسه خارجی",
+        "ru": "Внешний ID",
+        "tr": "Harici ID"
+    },
+    "Manufacturers_ColBrands": {
+        "en": "Brands",
+        "fa": "برندها",
+        "ru": "Бренды",
+        "tr": "Markalar"
+    },
+    "Manufacturers_ColStatus": {
+        "en": "Status",
+        "fa": "وضعیت",
+        "ru": "Статус",
+        "tr": "Durum"
+    },
+    "Manufacturers_ColActions": {
+        "en": "Actions",
+        "fa": "اقدامات",
+        "ru": "Действия",
+        "tr": "İşlemler"
+    },
+    "Manufacturers_StatusActive": {
+        "en": "Active",
+        "fa": "فعال",
+        "ru": "Активен",
+        "tr": "Aktif"
+    },
+    "Manufacturers_StatusInactive": {
+        "en": "Inactive",
+        "fa": "غیرفعال",
+        "ru": "Неактивен",
+        "tr": "Pasif"
+    },
+    "Manufacturers_View": {
+        "en": "View",
+        "fa": "مشاهده",
+        "ru": "Просмотр",
+        "tr": "Görüntüle"
+    },
+    "Manufacturers_Brands": {
+        "en": "Brands",
+        "fa": "برندها",
+        "ru": "Бренды",
+        "tr": "Markalar"
+    },
+    "Manufacturers_ViewBrands": {
+        "en": "View brands",
+        "fa": "مشاهده برندها",
+        "ru": "Просмотреть бренды",
+        "tr": "Markaları görüntüle"
+    }
+        ,"Manufacturers_New_PageTitle": {
+        "en": "New Manufacturer",
+        "fa": "تولیدکننده جدید",
+        "ru": "Новый производитель",
+        "tr": "Yeni Üretici"
+    },
+    "Manufacturers_New_Heading": {
+        "en": "New manufacturer",
+        "fa": "تولیدکننده جدید",
+        "ru": "Новый производитель",
+        "tr": "Yeni üretici"
+    },
+    "Manufacturers_New_FieldName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "Manufacturers_New_FieldCountryCode": {
+        "en": "Country code",
+        "fa": "کد کشور",
+        "ru": "Код страны",
+        "tr": "Ülke kodu"
+    },
+    "Manufacturers_New_FieldCountryCodeOptional": {
+        "en": "(optional, ISO 3166-1 alpha-2)",
+        "fa": "(اختیاری، ISO 3166-1 alpha-2)",
+        "ru": "(необязательно, ISO 3166-1 alpha-2)",
+        "tr": "(isteğe bağlı, ISO 3166-1 alpha-2)"
+    },
+    "Manufacturers_New_FieldCountryCodePlaceholder": {
+        "en": "e.g. US, DE, JP",
+        "fa": "مثلاً US، DE، JP",
+        "ru": "например, US, DE, JP",
+        "tr": "ör. US, DE, JP"
+    },
+    "Manufacturers_New_FieldExternalId": {
+        "en": "External ID",
+        "fa": "شناسه خارجی",
+        "ru": "Внешний ID",
+        "tr": "Harici ID"
+    },
+    "Manufacturers_New_FieldExternalIdOptional": {
+        "en": "(optional)",
+        "fa": "(اختیاری)",
+        "ru": "(необязательно)",
+        "tr": "(isteğe bağlı)"
+    },
+    "Manufacturers_New_Submit": {
+        "en": "Create",
+        "fa": "ایجاد",
+        "ru": "Создать",
+        "tr": "Oluştur"
+    },
+    "Manufacturers_New_Cancel": {
+        "en": "Cancel",
+        "fa": "انصراف",
+        "ru": "Отмена",
+        "tr": "İptal"
+    }
+        ,"PriceLists_New_PageTitle": {
+        "en": "New Price List",
+        "fa": "لیست قیمت جدید",
+        "ru": "Новый прайс-лист",
+        "tr": "Yeni Fiyat Listesi"
+    },
+    "PriceLists_New_Heading": {
+        "en": "Create price list",
+        "fa": "ایجاد لیست قیمت",
+        "ru": "Создать прайс-лист",
+        "tr": "Fiyat listesi oluştur"
+    },
+    "PriceLists_New_Subtitle": {
+        "en": "Configure currency, market, and channel availability.",
+        "fa": "ارز، بازار و دسترس‌پذیری کانال را پیکربندی کنید.",
+        "ru": "Настройте валюту, рынок и доступность канала.",
+        "tr": "Para birimini, pazarı ve kanal kullanılabilirliğini yapılandırın."
+    },
+    "PriceLists_New_Back": {
+        "en": "Back to price lists",
+        "fa": "بازگشت به لیست‌های قیمت",
+        "ru": "Назад к прайс-листам",
+        "tr": "Fiyat listelerine dön"
+    },
+    "PriceLists_New_BasicHeading": {
+        "en": "Basic information",
+        "fa": "اطلاعات پایه",
+        "ru": "Основная информация",
+        "tr": "Temel bilgiler"
+    },
+    "PriceLists_New_BasicSubtitle": {
+        "en": "Identify this price list inside your PIM.",
+        "fa": "این لیست قیمت را در PIM خود شناسایی کنید.",
+        "ru": "Идентифицируйте этот прайс-лист в вашей PIM.",
+        "tr": "Bu fiyat listesini PIM'inizde tanımlayın."
+    },
+    "PriceLists_New_FieldCode": {
+        "en": "Code",
+        "fa": "کد",
+        "ru": "Код",
+        "tr": "Kod"
+    },
+    "PriceLists_New_FieldCodePlaceholder": {
+        "en": "e.g. EUR_DEFAULT",
+        "fa": "مثلاً EUR_DEFAULT",
+        "ru": "например, EUR_DEFAULT",
+        "tr": "ör. EUR_DEFAULT"
+    },
+    "PriceLists_New_FieldCodeHelp": {
+        "en": "A unique identifier used internally.",
+        "fa": "یک شناسه منحصربه‌فرد که به‌صورت داخلی استفاده می‌شود.",
+        "ru": "Уникальный идентификатор для внутреннего использования.",
+        "tr": "Dahili olarak kullanılan benzersiz bir tanımlayıcı."
+    },
+    "PriceLists_New_FieldName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "PriceLists_New_FieldNamePlaceholder": {
+        "en": "e.g. European Retail Pricing",
+        "fa": "مثلاً قیمت‌گذاری خرده‌فروشی اروپا",
+        "ru": "например, Европейские розничные цены",
+        "tr": "ör. Avrupa Perakende Fiyatlandırması"
+    },
+    "PriceLists_New_FieldNameHelp": {
+        "en": "A recognizable name for your team.",
+        "fa": "نامی قابل‌شناسایی برای تیم شما.",
+        "ru": "Узнаваемое название для вашей команды.",
+        "tr": "Ekibiniz için tanınabilir bir ad."
+    },
+    "PriceLists_New_CurrencyHeading": {
+        "en": "Currency and market",
+        "fa": "ارز و بازار",
+        "ru": "Валюта и рынок",
+        "tr": "Para birimi ve pazar"
+    },
+    "PriceLists_New_CurrencySubtitle": {
+        "en": "Choose the currency and optional country this price list applies to.",
+        "fa": "ارز و کشور اختیاری که این لیست قیمت برای آن اعمال می‌شود را انتخاب کنید.",
+        "ru": "Выберите валюту и необязательную страну, к которой применяется этот прайс-лист.",
+        "tr": "Bu fiyat listesinin geçerli olacağı para birimini ve isteğe bağlı ülkeyi seçin."
+    },
+    "PriceLists_New_FieldCurrency": {
+        "en": "Currency",
+        "fa": "ارز",
+        "ru": "Валюта",
+        "tr": "Para birimi"
+    },
+    "PriceLists_New_CurrencyIRR": {
+        "en": "IRR — Iranian Rial",
+        "fa": "IRR — ریال ایران",
+        "ru": "IRR — Иранский риал",
+        "tr": "IRR — İran Riyali"
+    },
+    "PriceLists_New_CurrencyEUR": {
+        "en": "EUR — Euro",
+        "fa": "EUR — یورو",
+        "ru": "EUR — Евро",
+        "tr": "EUR — Euro"
+    },
+    "PriceLists_New_CurrencyUSD": {
+        "en": "USD — US Dollar",
+        "fa": "USD — دلار آمریکا",
+        "ru": "USD — Доллар США",
+        "tr": "USD — ABD Doları"
+    },
+    "PriceLists_New_CurrencyGBP": {
+        "en": "GBP — British Pound",
+        "fa": "GBP — پوند بریتانیا",
+        "ru": "GBP — Британский фунт",
+        "tr": "GBP — İngiliz Sterlini"
+    },
+    "PriceLists_New_CurrencyAED": {
+        "en": "AED — UAE Dirham",
+        "fa": "AED — درهم امارات",
+        "ru": "AED — Дирхам ОАЭ",
+        "tr": "AED — BAE Dirhemi"
+    },
+    "PriceLists_New_FieldCountry": {
+        "en": "Country",
+        "fa": "کشور",
+        "ru": "Страна",
+        "tr": "Ülke"
+    },
+    "PriceLists_New_Optional": {
+        "en": "Optional",
+        "fa": "اختیاری",
+        "ru": "Необязательно",
+        "tr": "İsteğe bağlı"
+    },
+    "PriceLists_New_FieldCountryPlaceholder": {
+        "en": "e.g. FR",
+        "fa": "مثلاً FR",
+        "ru": "например, FR",
+        "tr": "ör. FR"
+    },
+    "PriceLists_New_FieldCountryHelp": {
+        "en": "Two-letter country code.",
+        "fa": "کد دو حرفی کشور.",
+        "ru": "Двухбуквенный код страны.",
+        "tr": "İki harfli ülke kodu."
+    },
+    "PriceLists_New_FieldChannel": {
+        "en": "Channel",
+        "fa": "کانال",
+        "ru": "Канал",
+        "tr": "Kanal"
+    },
+    "PriceLists_New_AllChannels": {
+        "en": "All channels",
+        "fa": "همه کانال‌ها",
+        "ru": "Все каналы",
+        "tr": "Tüm kanallar"
+    },
+    "PriceLists_New_DefaultLabel": {
+        "en": "Set as default price list",
+        "fa": "تنظیم به‌عنوان لیست قیمت پیش‌فرض",
+        "ru": "Установить как прайс-лист по умолчанию",
+        "tr": "Varsayılan fiyat listesi olarak ayarla"
+    },
+    "PriceLists_New_DefaultHelp": {
+        "en": "Use this as the default price list for this workstation.",
+        "fa": "از این به‌عنوان لیست قیمت پیش‌فرض برای این ایستگاه کاری استفاده کنید.",
+        "ru": "Использовать этот прайс-лист по умолчанию для этой рабочей станции.",
+        "tr": "Bunu bu iş istasyonu için varsayılan fiyat listesi olarak kullan."
+    },
+    "PriceLists_New_Cancel": {
+        "en": "Cancel",
+        "fa": "انصراف",
+        "ru": "Отмена",
+        "tr": "İptal"
+    },
+    "PriceLists_New_Submit": {
+        "en": "Create price list",
+        "fa": "ایجاد لیست قیمت",
+        "ru": "Создать прайс-лист",
+        "tr": "Fiyat listesi oluştur"
+    }
+        ,"PriceLists_Title": {
+        "en": "Price Lists",
+        "fa": "لیست‌های قیمت",
+        "ru": "Прайс-листы",
+        "tr": "Fiyat Listeleri"
+    },
+    "PriceLists_Heading": {
+        "en": "Price lists",
+        "fa": "لیست‌های قیمت",
+        "ru": "Прайс-листы",
+        "tr": "Fiyat listeleri"
+    },
+    "PriceLists_New": {
+        "en": "+ New price list",
+        "fa": "+ لیست قیمت جدید",
+        "ru": "+ Новый прайс-лист",
+        "tr": "+ Yeni fiyat listesi"
+    },
+    "PriceLists_Empty": {
+        "en": "No price lists yet. Create one before setting prices on trade items.",
+        "fa": "هنوز لیست قیمتی وجود ندارد. قبل از تعیین قیمت برای اقلام تجاری یکی ایجاد کنید.",
+        "ru": "Прайс-листов пока нет. Создайте один перед установкой цен на торговые позиции.",
+        "tr": "Henüz fiyat listesi yok. Ticari kalemlerde fiyat belirlemeden önce bir tane oluşturun."
+    },
+    "PriceLists_ColCode": {
+        "en": "Code",
+        "fa": "کد",
+        "ru": "Код",
+        "tr": "Kod"
+    },
+    "PriceLists_ColName": {
+        "en": "Name",
+        "fa": "نام",
+        "ru": "Имя",
+        "tr": "Ad"
+    },
+    "PriceLists_ColCurrency": {
+        "en": "Currency",
+        "fa": "ارز",
+        "ru": "Валюта",
+        "tr": "Para birimi"
+    },
+    "PriceLists_ColCountry": {
+        "en": "Country",
+        "fa": "کشور",
+        "ru": "Страна",
+        "tr": "Ülke"
+    },
+    "PriceLists_ColChannel": {
+        "en": "Channel",
+        "fa": "کانال",
+        "ru": "Канал",
+        "tr": "Kanal"
+    },
+    "PriceLists_ColDefault": {
+        "en": "Default",
+        "fa": "پیش‌فرض",
+        "ru": "По умолчанию",
+        "tr": "Varsayılan"
+    },
+    "PriceLists_ColStatus": {
+        "en": "Status",
+        "fa": "وضعیت",
+        "ru": "Статус",
+        "tr": "Durum"
+    },
+    "PriceLists_ColPrices": {
+        "en": "Prices",
+        "fa": "قیمت‌ها",
+        "ru": "Цены",
+        "tr": "Fiyatlar"
+    },
+    "PriceLists_StatusActive": {
+        "en": "Active",
+        "fa": "فعال",
+        "ru": "Активен",
+        "tr": "Aktif"
+    },
+    "PriceLists_StatusInactive": {
+        "en": "Inactive",
+        "fa": "غیرفعال",
+        "ru": "Неактивен",
+        "tr": "Pasif"
+    },
+    "PriceLists_Open": {
+        "en": "Open",
+        "fa": "باز کردن",
+        "ru": "Открыть",
+        "tr": "Aç"
+    }
+        ,"PriceLists_Show_PageTitle": {
+        "en": "%name% — Price List",
+        "fa": "%name% — لیست قیمت",
+        "ru": "%name% — Прайс-лист",
+        "tr": "%name% — Fiyat Listesi"
+    },
+    "PriceLists_Show_Back": {
+        "en": "Price lists",
+        "fa": "لیست‌های قیمت",
+        "ru": "Прайс-листы",
+        "tr": "Fiyat listeleri"
+    },
+    "PriceLists_Show_PricesSet": {
+        "en": "Prices set",
+        "fa": "قیمت‌های تعیین‌شده",
+        "ru": "Установлено цен",
+        "tr": "Belirlenen fiyatlar"
+    },
+    "PriceLists_Show_ConfigHeading": {
+        "en": "Price list configuration",
+        "fa": "پیکربندی لیست قیمت",
+        "ru": "Конфигурация прайс-листа",
+        "tr": "Fiyat listesi yapılandırması"
+    },
+    "PriceLists_Show_ConfigSubtitle": {
+        "en": "Current market and sales channel assignment.",
+        "fa": "تخصیص بازار و کانال فروش فعلی.",
+        "ru": "Текущее назначение рынка и канала продаж.",
+        "tr": "Mevcut pazar ve satış kanalı ataması."
+    },
+    "PriceLists_Show_LabelAvailability": {
+        "en": "Availability",
+        "fa": "دسترس‌پذیری",
+        "ru": "Доступность",
+        "tr": "Kullanılabilirlik"
+    },
+    "PriceLists_Show_AllCountries": {
+        "en": "All countries",
+        "fa": "همه کشورها",
+        "ru": "Все страны",
+        "tr": "Tüm ülkeler"
+    },
+    "PriceLists_Show_AllChannels": {
+        "en": "All channels",
+        "fa": "همه کانال‌ها",
+        "ru": "Все каналы",
+        "tr": "Tüm kanallar"
+    },
+    "PriceLists_Show_EditHeading": {
+        "en": "Edit price list",
+        "fa": "ویرایش لیست قیمت",
+        "ru": "Редактировать прайс-лист",
+        "tr": "Fiyat listesini düzenle"
+    },
+    "PriceLists_Show_EditSubtitle": {
+        "en": "Update the name, market, channel, and default settings.",
+        "fa": "نام، بازار، کانال و تنظیمات پیش‌فرض را به‌روزرسانی کنید.",
+        "ru": "Обновите название, рынок, канал и настройки по умолчанию.",
+        "tr": "Adı, pazarı, kanalı ve varsayılan ayarları güncelleyin."
+    },
+    "PriceLists_Show_DefaultLabel": {
+        "en": "Default price list",
+        "fa": "لیست قیمت پیش‌فرض",
+        "ru": "Прайс-лист по умолчанию",
+        "tr": "Varsayılan fiyat listesi"
+    },
+    "PriceLists_Show_DefaultHelp": {
+        "en": "Use as the workstation's default price list.",
+        "fa": "به‌عنوان لیست قیمت پیش‌فرض ایستگاه کاری استفاده شود.",
+        "ru": "Использовать как прайс-лист по умолчанию для рабочей станции.",
+        "tr": "İş istasyonunun varsayılan fiyat listesi olarak kullan."
+    },
+    "PriceLists_Show_ActiveLabel": {
+        "en": "Price list active",
+        "fa": "لیست قیمت فعال",
+        "ru": "Прайс-лист активен",
+        "tr": "Fiyat listesi aktif"
+    },
+    "PriceLists_Show_ActiveHelp": {
+        "en": "Allow this price list to remain active.",
+        "fa": "اجازه دهید این لیست قیمت فعال بماند.",
+        "ru": "Разрешить этому прайс-листу оставаться активным.",
+        "tr": "Bu fiyat listesinin etkin kalmasına izin ver."
+    },
+    "PriceLists_Show_Save": {
+        "en": "Save changes",
+        "fa": "ذخیره تغییرات",
+        "ru": "Сохранить изменения",
+        "tr": "Değişiklikleri kaydet"
+    },
+    "PriceLists_Show_DangerHeading": {
+        "en": "Danger zone",
+        "fa": "منطقه خطر",
+        "ru": "Опасная зона",
+        "tr": "Tehlikeli bölge"
+    },
+    "PriceLists_Show_DangerSubtitle": {
+        "en": "Deleting a price list is permanent.",
+        "fa": "حذف لیست قیمت دائمی است.",
+        "ru": "Удаление прайс-листа необратимо.",
+        "tr": "Bir fiyat listesini silmek kalıcıdır."
+    },
+    "PriceLists_Show_DeleteLabel": {
+        "en": "Delete this price list",
+        "fa": "حذف این لیست قیمت",
+        "ru": "Удалить этот прайс-лист",
+        "tr": "Bu fiyat listesini sil"
+    },
+    "PriceLists_Show_DeleteText": {
+        "en": "This action cannot be undone. Deletion will fail if this price list has any prices set.",
+        "fa": "این عمل قابل بازگشت نیست. اگر این لیست قیمت قیمتی تعیین‌شده داشته باشد، حذف ناموفق خواهد بود.",
+        "ru": "Это действие нельзя отменить. Удаление не удастся, если в этом прайс-листе установлены цены.",
+        "tr": "Bu işlem geri alınamaz. Bu fiyat listesinde belirlenmiş fiyatlar varsa silme başarısız olur."
+    },
+    "PriceLists_Show_DeleteButton": {
+        "en": "Delete price list",
+        "fa": "حذف لیست قیمت",
+        "ru": "Удалить прайс-лист",
+        "tr": "Fiyat listesini sil"
+    },
+    "PriceLists_Show_DeleteConfirm": {
+        "en": "Delete this price list? Fails if it has any prices set.",
+        "fa": "این لیست قیمت حذف شود؟ اگر قیمتی تعیین‌شده داشته باشد، ناموفق خواهد بود.",
+        "ru": "Удалить этот прайс-лист? Не удастся, если установлены цены.",
+        "tr": "Bu fiyat listesi silinsin mi? Belirlenmiş fiyatlar varsa başarısız olur."
+    }
+}

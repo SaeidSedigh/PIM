@@ -1,0 +1,5 @@
+doctrine_migrations:
+    migrations_paths:
+        'DoctrineMigrations\Domain':   '%kernel.project_dir%/migrations/Domain'
+        'DoctrineMigrations\Security': '%kernel.project_dir%/migrations/Security'
+    enable_profiler: false

@@ -1,0 +1,1355 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Products{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100 product-index-page">
+
+    {# =========================================
+       PAGE HEADER
+       ========================================= #}
+    <div class="product-index-header">
+        <div class="product-index-heading">
+            <div class="product-index-main-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <h1 class="h4 mb-1">Products</h1>
+                <p class="text-muted mb-0">
+                    Manage your product catalog, review workflow, and product data.
+                </p>
+            </div>
+        </div>
+
+        <div class="product-index-header-actions">
+            <a href="{{ path('panel_products_import') }}"
+               class="btn product-index-secondary-action">
+                <i class="bi bi-cloud-upload"></i>
+                <span>Import CSV</span>
+            </a>
+
+            <a href="{{ path('panel_products_export', app.request.query.all) }}"
+               class="btn product-index-secondary-action">
+                <i class="bi bi-download"></i>
+                <span>Export CSV</span>
+            </a>
+
+            <a href="{{ path('panel_products_new') }}"
+               class="btn product-index-create-action">
+                <i class="bi bi-plus-lg"></i>
+                <span>New product</span>
+            </a>
+        </div>
+    </div>
+
+    {# =========================================
+       FLASH MESSAGES
+       ========================================= #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success d-flex align-items-center gap-2 product-index-alert" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 product-index-alert" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+
+    {# =========================================
+       FILTER PANEL
+       ========================================= #}
+    <section class="product-filter-panel">
+        <div class="product-filter-heading">
+            <div class="product-filter-heading-main">
+                <div class="product-filter-heading-icon">
+                    <i class="bi bi-funnel"></i>
+                </div>
+
+                <div>
+                    <h2>Find products</h2>
+                    <p>Search and narrow down your product catalog.</p>
+                </div>
+            </div>
+
+            <a href="{{ path('panel_products_index') }}"
+               class="product-filter-reset-link">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Reset filters
+            </a>
+        </div>
+
+        <form method="get" class="product-filter-form">
+
+            <div class="product-filter-search">
+                <label for="product_search" class="product-filter-label">
+                    Search products
+                </label>
+
+                <div class="product-search-input-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input
+                        id="product_search"
+                        name="search"
+                        value="{{ filters.search }}"
+                        class="form-control product-search-input"
+                        placeholder="Search by code, GTIN, title, or advanced query..."
+                    >
+                </div>
+
+                <div class="product-filter-help">
+                    <i class="bi bi-lightbulb"></i>
+                    <span>
+                        Advanced search supports queries like
+                        <code>status:PUBLISHED manufacturer:Sony</code>
+                    </span>
+                </div>
+            </div>
+
+            <div class="row g-3 product-filter-fields">
+
+                <div class="col-lg-4 col-md-6">
+                    <label for="product_status" class="product-filter-label">
+                        <i class="bi bi-activity"></i>
+                        Status
+                    </label>
+
+                    <select
+                        id="product_status"
+                        name="status[]"
+                        class="form-select product-filter-control product-status-select"
+                        multiple
+                        size="5"
+                    >
+                        {% for s in allStatuses %}
+                            <option value="{{ s.value }}" {% if s.value in filters.status %}selected{% endif %}>
+                                {{ s.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="product-filter-field-hint">
+                        <i class="bi bi-info-circle"></i>
+                        You can select multiple statuses.
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label for="product_manufacturer" class="product-filter-label">
+                        <i class="bi bi-buildings"></i>
+                        Manufacturer
+                    </label>
+
+                    <select
+                        id="product_manufacturer"
+                        name="manufacturer"
+                        class="form-select product-filter-control"
+                    >
+                        <option value="">All manufacturers</option>
+                        {% for m in manufacturers %}
+                            <option value="{{ m.id }}" {% if m.id == filters.manufacturer %}selected{% endif %}>
+                                {{ m.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label for="product_brand" class="product-filter-label">
+                        <i class="bi bi-tag"></i>
+                        Brand
+                    </label>
+
+                    <select
+                        id="product_brand"
+                        name="brand"
+                        class="form-select product-filter-control"
+                    >
+                        <option value="">All brands</option>
+                        {% for b in brands %}
+                            <option value="{{ b.id }}" {% if b.id == filters.brand %}selected{% endif %}>
+                                {{ b.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="product-filter-actions">
+                <span class="product-filter-actions-hint">
+                    <i class="bi bi-sliders"></i>
+                    Filters apply to the product list and CSV export.
+                </span>
+
+                <button type="submit" class="btn product-filter-submit">
+                    <i class="bi bi-search"></i>
+                    Apply filters
+                </button>
+            </div>
+        </form>
+    </section>
+
+    {# =========================================
+       PRODUCT LIST + BULK ACTIONS
+       ========================================= #}
+    <form method="post"
+          action="{{ path('panel_products_bulk') }}"
+          id="bulk-form"
+          class="product-bulk-form">
+
+        <input type="hidden" name="_token" value="{{ csrf_token('bulk-products') }}">
+
+        {# Bulk action toolbar #}
+        <div class="product-bulk-toolbar">
+            <div class="product-bulk-toolbar-heading">
+                <div class="product-bulk-icon">
+                    <i class="bi bi-check2-square"></i>
+                </div>
+
+                <div>
+                    <strong>Bulk actions</strong>
+                    <span id="product-selection-count">Select products to perform an action</span>
+                </div>
+            </div>
+
+            <div class="product-bulk-controls">
+                <select
+                    name="transition"
+                    class="form-select form-select-sm product-bulk-transition"
+                    aria-label="Bulk workflow action"
+                >
+                    <option value="submit">Submit for review</option>
+                    <option value="approve">Approve</option>
+                    <option value="reject">Reject</option>
+                    <option value="publish">Publish</option>
+                </select>
+
+                <input
+                    name="note"
+                    class="form-control form-control-sm product-bulk-note"
+                    placeholder="Note (required for reject)"
+                    aria-label="Bulk action note"
+                >
+
+                <button
+                    type="submit"
+                    class="btn product-bulk-apply"
+                    onclick="return confirm('Apply bulk action to selected products?');"
+                >
+                    <i class="bi bi-lightning-charge"></i>
+                    Apply
+                </button>
+
+                <button
+                    type="button"
+                    class="btn product-bulk-translation"
+                    id="bulk-translation-btn"
+                    onclick="submitBulkTranslation();"
+                >
+                    <i class="bi bi-translate"></i>
+                    Bulk translation
+                </button>
+            </div>
+        </div>
+
+        {# Product table #}
+        <div class="product-table-wrapper">
+            <table class="table align-middle product-table">
+                <thead>
+                    <tr>
+                        <th class="product-select-column">
+                            <input
+                                type="checkbox"
+                                id="select-all"
+                                class="form-check-input product-table-checkbox"
+                                aria-label="Select all products"
+                            >
+                        </th>
+
+                        <th class="product-image-column">
+                            <span class="visually-hidden">Image</span>
+                        </th>
+
+                        <th>Product</th>
+                        <th>Manufacturer / Brand</th>
+                        <th>GTIN</th>
+                        <th>Status</th>
+                        <th class="text-center">Version</th>
+                        <th>Updated</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for p in items %}
+                    <tr class="product-table-row">
+
+                        <td class="product-select-column">
+                            <input
+                                type="checkbox"
+                                name="product_ids[]"
+                                value="{{ p.id }}"
+                                class="form-check-input product-checkbox product-table-checkbox"
+                                aria-label="Select {{ p.title }}"
+                            >
+                        </td>
+
+                        <td class="product-image-column">
+                            {% if p.primaryImageUrl %}
+                                <div class="product-thumbnail">
+                                    <img
+                                        src="{{ p.primaryImageUrl }}"
+                                        alt="{{ p.title }}"
+                                        loading="lazy"
+                                    >
+                                </div>
+                            {% else %}
+                                <div class="product-thumbnail product-thumbnail-empty">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="product-identity">
+                                <strong class="product-table-title">{{ p.title }}</strong>
+                                <code class="product-table-code">{{ p.code }}</code>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="product-maker-identity">
+                                <strong>{{ p.manufacturerName ?? '—' }}</strong>
+
+                                {% if p.brandName %}
+                                    <span>
+                                        <i class="bi bi-tag"></i>
+                                        {{ p.brandName }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if p.gtin %}
+                                <code class="product-table-gtin">{{ p.gtin }}</code>
+                            {% else %}
+                                <span class="product-table-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="badge product-workflow-badge {{ p.statusBadgeClass }}">
+                                {{ p.statusLabel }}
+                            </span>
+                        </td>
+
+                        <td class="text-center">
+                            <span class="product-version-badge">v{{ p.version }}</span>
+                        </td>
+
+                        <td>
+                            <span class="product-updated-date">
+                                <i class="bi bi-clock"></i>
+                                {{ p.updatedAt|date('Y-m-d H:i') }}
+                            </span>
+                        </td>
+
+                        <td class="text-end">
+                            <a
+                                href="{{ path('panel_products_show', {id: p.id}) }}"
+                                class="btn product-open-btn"
+                            >
+                                <span>Open</span>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="product-table-empty">
+                                <div class="product-table-empty-icon">
+                                    <i class="bi bi-search"></i>
+                                </div>
+
+                                <strong>No products found</strong>
+
+                                <p>
+                                    No products match your current search and filters.
+                                    Try changing your filters or resetting the search.
+                                </p>
+
+                                <a href="{{ path('panel_products_index') }}"
+                                   class="btn product-empty-reset-btn">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    Clear filters
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{# =========================================
+   PRODUCT TABLE INTERACTIONS
+   ========================================= #}
+<script>
+(function () {
+    const selectAll = document.getElementById('select-all');
+    const selectionCount = document.getElementById('product-selection-count');
+
+    function getProductCheckboxes() {
+        return Array.from(document.querySelectorAll('.product-checkbox'));
+    }
+
+    function getSelectedProducts() {
+        return getProductCheckboxes().filter(checkbox => checkbox.checked);
+    }
+
+    function updateSelectionState() {
+        const checkboxes = getProductCheckboxes();
+        const selected = getSelectedProducts();
+
+        if (selectAll) {
+            selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
+            selectAll.indeterminate = selected.length > 0 && selected.length < checkboxes.length;
+        }
+
+        if (selectionCount) {
+            if (selected.length === 0) {
+                selectionCount.textContent = 'Select products to perform an action';
+            } else {
+                selectionCount.textContent = selected.length + ' product(s) selected';
+            }
+        }
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            getProductCheckboxes().forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+            });
+
+            updateSelectionState();
+        });
+    }
+
+    getProductCheckboxes().forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelectionState);
+    });
+
+    updateSelectionState();
+
+    window.submitBulkTranslation = function () {
+        const selected = getSelectedProducts().map(checkbox => checkbox.value);
+
+        if (selected.length === 0) {
+            alert('Select at least one product.');
+            return;
+        }
+
+        const form = document.createElement('form');
+        form.method = 'GET';
+        form.action = '{{ path('panel_products_bulk_translation') }}';
+
+        selected.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'product_ids[]';
+            input.value = id;
+            form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+    };
+})();
+</script>
+<style>
+
+/* =========================================
+   PRODUCT INDEX — COMMAND CENTER
+   ========================================= */
+
+.product-index-page {
+    --product-accent: var(--accent);
+    min-width: 0;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.product-index-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-block-end: 1.5rem;
+}
+
+.product-index-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.product-index-main-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3.2rem;
+    width: 3.2rem;
+    height: 3.2rem;
+    border: 1px solid color-mix(in srgb, var(--product-accent) 18%, transparent);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--product-accent) 10%, transparent);
+    color: var(--product-accent);
+    font-size: 1.45rem;
+}
+
+.product-index-heading h1 {
+    color: var(--bs-emphasis-color);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.product-index-heading p {
+    font-size: 0.85rem;
+}
+
+.product-index-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.product-index-secondary-action,
+.product-index-create-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.55rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.65rem;
+    font-size: 0.81rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform 0.16s ease, filter 0.16s ease, border-color 0.16s ease;
+}
+
+.product-index-secondary-action {
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+}
+
+.product-index-secondary-action:hover {
+    border-color: var(--product-accent);
+    background: var(--bs-tertiary-bg);
+    color: var(--product-accent);
+    transform: translateY(-1px);
+}
+
+.product-index-create-action {
+    border: 1px solid var(--product-accent);
+    background: var(--product-accent);
+    color: #fff;
+}
+
+.product-index-create-action:hover {
+    border-color: var(--product-accent);
+    background: var(--product-accent);
+    color: #fff;
+    filter: brightness(0.92);
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   FLASH MESSAGES
+   ========================================= */
+
+.product-index-alert {
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* =========================================
+   FILTER PANEL
+   ========================================= */
+
+.product-filter-panel {
+    margin-block-end: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.95rem;
+    background: var(--bs-body-bg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+.product-filter-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.15rem;
+}
+
+.product-filter-heading-main {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.product-filter-heading-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--product-accent) 9%, transparent);
+    color: var(--product-accent);
+    font-size: 1rem;
+}
+
+.product-filter-heading h2 {
+    margin: 0 0 0.15rem;
+    color: var(--bs-emphasis-color);
+    font-size: 0.98rem;
+    font-weight: 750;
+}
+
+.product-filter-heading p {
+    margin: 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.78rem;
+}
+
+.product-filter-reset-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.product-filter-reset-link:hover {
+    color: var(--product-accent);
+}
+
+.product-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.product-filter-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block-end: 0.45rem;
+    color: var(--bs-emphasis-color);
+    font-size: 0.79rem;
+    font-weight: 750;
+}
+
+.product-filter-label > i {
+    color: var(--bs-secondary-color);
+    font-size: 0.85rem;
+}
+
+/* Search input */
+
+.product-search-input-wrapper {
+    position: relative;
+}
+
+.product-search-input-wrapper > i {
+    position: absolute;
+    inset-inline-start: 0.9rem;
+    top: 50%;
+    z-index: 2;
+    color: var(--bs-secondary-color);
+    font-size: 0.95rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.product-search-input {
+    min-height: 2.8rem;
+    padding-inline-start: 2.55rem;
+    border-radius: 0.7rem;
+    font-size: 0.875rem;
+}
+
+.product-search-input:focus,
+.product-filter-control:focus {
+    border-color: var(--product-accent);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--product-accent) 14%, transparent);
+}
+
+.product-filter-help {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin-block-start: 0.5rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.product-filter-help > i {
+    margin-block-start: 0.1rem;
+    color: var(--product-accent);
+}
+
+.product-filter-help code {
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.3rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+    font-size: 0.72rem;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* Filter fields */
+
+.product-filter-fields {
+    align-items: stretch;
+}
+
+.product-filter-control {
+    width: 100%;
+    min-height: 2.65rem;
+    border-radius: 0.65rem;
+    font-size: 0.84rem;
+}
+
+.product-status-select {
+    min-height: 8.5rem;
+    padding: 0.35rem;
+}
+
+.product-status-select option {
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.3rem;
+}
+
+.product-filter-field-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: 0.4rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.72rem;
+}
+
+.product-filter-field-hint i {
+    font-size: 0.75rem;
+}
+
+/* Filter footer */
+
+.product-filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--bs-border-color);
+}
+
+.product-filter-actions-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+}
+
+.product-filter-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--product-accent);
+    border-radius: 0.65rem;
+    background: var(--product-accent);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.product-filter-submit:hover {
+    border-color: var(--product-accent);
+    background: var(--product-accent);
+    color: #fff;
+    filter: brightness(0.92);
+}
+
+/* =========================================
+   BULK ACTION TOOLBAR
+   ========================================= */
+
+.product-bulk-form {
+    min-width: 0;
+}
+
+.product-bulk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 0.85rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.85rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.product-bulk-toolbar-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.product-bulk-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.65rem;
+    background: var(--bs-body-bg);
+    color: var(--product-accent);
+    font-size: 1rem;
+}
+
+.product-bulk-toolbar-heading > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.product-bulk-toolbar-heading strong {
+    color: var(--bs-emphasis-color);
+    font-size: 0.82rem;
+    font-weight: 750;
+}
+
+.product-bulk-toolbar-heading span {
+    color: var(--bs-secondary-color);
+    font-size: 0.72rem;
+}
+
+.product-bulk-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.product-bulk-transition,
+.product-bulk-note {
+    min-height: 2.25rem;
+    border-radius: 0.55rem;
+    font-size: 0.77rem;
+}
+
+.product-bulk-transition {
+    width: auto;
+    min-width: 155px;
+}
+
+.product-bulk-note {
+    width: 210px;
+}
+
+.product-bulk-apply,
+.product-bulk-translation {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.55rem;
+    font-size: 0.77rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.product-bulk-apply {
+    border: 1px solid var(--product-accent);
+    background: var(--product-accent);
+    color: #fff;
+}
+
+.product-bulk-apply:hover {
+    border-color: var(--product-accent);
+    background: var(--product-accent);
+    color: #fff;
+    filter: brightness(0.92);
+}
+
+.product-bulk-translation {
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+}
+
+.product-bulk-translation:hover {
+    border-color: var(--product-accent);
+    color: var(--product-accent);
+}
+
+/* =========================================
+   PRODUCT TABLE
+   ========================================= */
+
+.product-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.9rem;
+    background: var(--bs-body-bg);
+}
+
+.product-table {
+    min-width: 1120px;
+    margin-block-end: 0;
+}
+
+.product-table thead th {
+    padding: 0.85rem 0.8rem;
+    border-block-end: 1px solid var(--bs-border-color);
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.product-table tbody td {
+    padding: 0.8rem;
+    border-block-end: 1px solid var(--bs-border-color);
+    color: var(--bs-body-color);
+    font-size: 0.81rem;
+    vertical-align: middle;
+}
+
+.product-table tbody tr:last-child td {
+    border-block-end: 0;
+}
+
+.product-table-row {
+    transition: background 0.14s ease;
+}
+
+.product-table-row:hover {
+    background: var(--bs-tertiary-bg);
+}
+
+.product-table-row:has(.product-checkbox:checked) {
+    background: color-mix(in srgb, var(--product-accent) 5%, var(--bs-body-bg));
+}
+
+/* Selection controls */
+
+.product-select-column {
+    width: 42px;
+    min-width: 42px;
+    text-align: center;
+}
+
+.product-image-column {
+    width: 64px;
+    min-width: 64px;
+}
+
+.product-table-checkbox {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border-color: var(--bs-border-color);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.product-table-checkbox:checked {
+    border-color: var(--product-accent);
+    background-color: var(--product-accent);
+}
+
+.product-table-checkbox:focus {
+    border-color: var(--product-accent);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--product-accent) 15%, transparent);
+}
+
+/* Product thumbnail */
+
+.product-thumbnail {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.65rem;
+    background: var(--bs-body-bg);
+}
+
+.product-thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-thumbnail-empty {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 1rem;
+}
+
+/* Product identity */
+
+.product-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 180px;
+    max-width: 280px;
+}
+
+.product-table-title {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--bs-emphasis-color);
+    font-size: 0.83rem;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.product-table-code {
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--bs-secondary-color);
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* Manufacturer and brand */
+
+.product-maker-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 130px;
+}
+
+.product-maker-identity strong {
+    color: var(--bs-emphasis-color);
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.product-maker-identity span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.73rem;
+}
+
+.product-maker-identity span i {
+    font-size: 0.7rem;
+}
+
+/* GTIN */
+
+.product-table-gtin {
+    display: inline-block;
+    max-width: 150px;
+    overflow: hidden;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.4rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.7rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.product-table-muted {
+    color: var(--bs-secondary-color);
+}
+
+/* Workflow status */
+
+.product-workflow-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 150px;
+    padding: 0.38rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 750;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Version */
+
+.product-version-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.3rem;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.45rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.72rem;
+    font-weight: 750;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* Updated date */
+
+.product-updated-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.73rem;
+    white-space: nowrap;
+}
+
+.product-updated-date i {
+    font-size: 0.75rem;
+}
+
+/* Open action */
+
+.product-open-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.15rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.55rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.product-open-btn:hover {
+    border-color: var(--product-accent);
+    background: color-mix(in srgb, var(--product-accent) 7%, var(--bs-body-bg));
+    color: var(--product-accent);
+}
+
+/* =========================================
+   EMPTY STATE
+   ========================================= */
+
+.product-table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+}
+
+.product-table-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 3.8rem;
+    height: 3.8rem;
+    margin-block-end: 1rem;
+    border: 1px solid color-mix(in srgb, var(--product-accent) 20%, transparent);
+    border-radius: 1.1rem;
+    background: color-mix(in srgb, var(--product-accent) 8%, transparent);
+    color: var(--product-accent);
+    font-size: 1.5rem;
+}
+
+.product-table-empty > strong {
+    color: var(--bs-emphasis-color);
+    font-size: 0.95rem;
+    font-weight: 750;
+}
+
+.product-table-empty p {
+    max-width: 420px;
+    margin: 0.4rem 0 1rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.product-empty-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.6rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.product-empty-reset-btn:hover {
+    border-color: var(--product-accent);
+    color: var(--product-accent);
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 1199.98px) {
+    .product-bulk-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .product-bulk-controls {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .product-index-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .product-index-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .product-filter-panel {
+        padding: 1rem;
+    }
+
+    .product-filter-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .product-filter-submit {
+        width: 100%;
+    }
+
+    .product-bulk-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-bulk-transition,
+    .product-bulk-note {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .product-bulk-apply,
+    .product-bulk-translation {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .product-index-header-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-index-create-action {
+        grid-column: 1 / -1;
+    }
+
+    .product-filter-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .product-filter-reset-link {
+        align-self: flex-end;
+    }
+
+    .product-bulk-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .product-bulk-toolbar {
+        padding: 0.75rem;
+    }
+
+    .product-filter-help {
+        align-items: flex-start;
+    }
+
+    .product-index-heading {
+        align-items: flex-start;
+    }
+
+    .product-index-main-icon {
+        flex-basis: 2.7rem;
+        width: 2.7rem;
+        height: 2.7rem;
+    }
+}
+</style>
+{% endblock %}

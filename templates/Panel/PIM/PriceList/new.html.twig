@@ -1,0 +1,213 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'PriceLists_New_PageTitle'|trans }}{% endblock %}
+
+{% block body %}
+<div class="app-main content-card w-100 price-list-create-page">
+
+    {# Header #}
+    <div class="price-list-create-header">
+        <div class="price-list-create-heading">
+            <div class="price-list-create-icon">
+                <i class="bi bi-currency-exchange"></i>
+            </div>
+
+            <div>
+                <h1 class="h4 mb-1">{{ 'PriceLists_New_Heading'|trans }}</h1>
+                <p class="text-muted mb-0">
+                    {{ 'PriceLists_New_Subtitle'|trans }}
+                </p>
+            </div>
+        </div>
+
+        <a href="{{ path('panel_price_lists_index') }}"
+           class="price-list-back-link">
+            <i class="bi bi-arrow-left"></i>
+            <span>{{ 'PriceLists_New_Back'|trans }}</span>
+        </a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 price-list-create-alert" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
+        </div>
+    {% endif %}
+
+    <form method="post" class="price-list-create-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('new-price-list') }}">
+
+        {# Basic information #}
+        <section class="price-list-form-section">
+            <div class="price-list-section-heading">
+                <div class="price-list-section-icon">
+                    <i class="bi bi-card-text"></i>
+                </div>
+                <div>
+                    <h2>{{ 'PriceLists_New_BasicHeading'|trans }}</h2>
+                    <p>{{ 'PriceLists_New_BasicSubtitle'|trans }}</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="price_list_code" class="form-label price-list-form-label">
+                        {{ 'PriceLists_New_FieldCode'|trans }} <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        id="price_list_code"
+                        name="code"
+                        value="{{ form.code }}"
+                        class="form-control price-list-form-control price-list-code-input"
+                        required
+                        maxlength="50"
+                        placeholder="{{ 'PriceLists_New_FieldCodePlaceholder'|trans }}"
+                    >
+
+                    <div class="form-text">
+                        {{ 'PriceLists_New_FieldCodeHelp'|trans }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="price_list_name" class="form-label price-list-form-label">
+                        {{ 'PriceLists_New_FieldName'|trans }} <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        id="price_list_name"
+                        name="name"
+                        value="{{ form.name }}"
+                        class="form-control price-list-form-control"
+                        required
+                        maxlength="255"
+                        placeholder="{{ 'PriceLists_New_FieldNamePlaceholder'|trans }}"
+                    >
+
+                    <div class="form-text">
+                        {{ 'PriceLists_New_FieldNameHelp'|trans }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {# Currency and market #}
+        <section class="price-list-form-section">
+            <div class="price-list-section-heading">
+                <div class="price-list-section-icon">
+                    <i class="bi bi-globe2"></i>
+                </div>
+                <div>
+                    <h2>{{ 'PriceLists_New_CurrencyHeading'|trans }}</h2>
+                    <p>{{ 'PriceLists_New_CurrencySubtitle'|trans }}</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="price_list_currency" class="form-label price-list-form-label">
+                        {{ 'PriceLists_New_FieldCurrency'|trans }} <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        id="price_list_currency"
+                        name="currency"
+                        class="form-select price-list-form-control"
+                        required
+                    >
+                        <option value="IRR" {% if form.currency == 'IRR' %}selected{% endif %}>{{ 'PriceLists_New_CurrencyIRR'|trans }}</option>
+                        <option value="EUR" {% if form.currency == 'EUR' %}selected{% endif %}>{{ 'PriceLists_New_CurrencyEUR'|trans }}</option>
+                        <option value="USD" {% if form.currency == 'USD' %}selected{% endif %}>{{ 'PriceLists_New_CurrencyUSD'|trans }}</option>
+                        <option value="GBP" {% if form.currency == 'GBP' %}selected{% endif %}>{{ 'PriceLists_New_CurrencyGBP'|trans }}</option>
+                        <option value="AED" {% if form.currency == 'AED' %}selected{% endif %}>{{ 'PriceLists_New_CurrencyAED'|trans }}</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="price_list_country" class="form-label price-list-form-label">
+                        {{ 'PriceLists_New_FieldCountry'|trans }}
+                        <span class="price-list-optional-label">{{ 'PriceLists_New_Optional'|trans }}</span>
+                    </label>
+
+                    <input
+                        id="price_list_country"
+                        name="country_code"
+                        value="{{ form.country }}"
+                        class="form-control price-list-form-control price-list-code-input"
+                        maxlength="2"
+                        placeholder="{{ 'PriceLists_New_FieldCountryPlaceholder'|trans }}"
+                    >
+
+                    <div class="form-text">
+                        {{ 'PriceLists_New_FieldCountryHelp'|trans }}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="price_list_channel" class="form-label price-list-form-label">
+                        {{ 'PriceLists_New_FieldChannel'|trans }}
+                        <span class="price-list-optional-label">{{ 'PriceLists_New_Optional'|trans }}</span>
+                    </label>
+
+                    <select
+                        id="price_list_channel"
+                        name="channel_id"
+                        class="form-select price-list-form-control"
+                    >
+                        <option value="0">{{ 'PriceLists_New_AllChannels'|trans }}</option>
+                        {% for ch in channels %}
+                            <option value="{{ ch.id }}" {% if ch.id == form.channel_id %}selected{% endif %}>
+                                {{ ch.name }} ({{ ch.code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        {# Default configuration #}
+        <section class="price-list-form-section price-list-default-section">
+            <div class="price-list-default-content">
+                <div class="price-list-default-icon">
+                    <i class="bi bi-star"></i>
+                </div>
+
+                <div class="price-list-default-text">
+                    <label for="is_default" class="price-list-default-title">
+                        {{ 'PriceLists_New_DefaultLabel'|trans }}
+                    </label>
+                    <p>
+                        {{ 'PriceLists_New_DefaultHelp'|trans }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="form-check form-switch price-list-default-switch">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    name="is_default"
+                    value="1"
+                    id="is_default"
+                    {% if form.is_default %}checked{% endif %}
+                >
+            </div>
+        </section>
+
+        {# Actions #}
+        <div class="price-list-form-actions">
+            <a href="{{ path('panel_price_lists_index') }}"
+               class="btn price-list-cancel-btn">
+                {{ 'PriceLists_New_Cancel'|trans }}
+            </a>
+
+            <button type="submit" class="btn price-list-submit-btn">
+                <i class="bi bi-check-lg"></i>
+                {{ 'PriceLists_New_Submit'|trans }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
