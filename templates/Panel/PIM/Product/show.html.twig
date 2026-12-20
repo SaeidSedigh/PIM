@@ -206,8 +206,8 @@
     </div>
 
     <hr>
-        <h2 class="h6 mt-4">Media</h2>
-    
+    <h2 class="h6 mt-4">Media</h2>
+
     {% if assets is empty %}
         <p class="text-muted small">No images yet. Publishing requires at least one primary image.</p>
     {% else %}
@@ -215,10 +215,20 @@
             {% for a in assets %}
                 <div class="col-md-3">
                     <div class="border rounded p-2" style="background:#fff;">
+
+                        {# ── Image preview ──────────────────────────────── #}
                         <div style="aspect-ratio:1; overflow:hidden; background:#f8f9fa; display:flex; align-items:center; justify-content:center;">
-                            <img src="{{ a.sourceUrl }}" alt="{{ a.altTextByLanguage['en'] ?? '' }}"
-                                 style="max-width:100%; max-height:200px; object-fit:contain;">
+                            {% set url = a.publicUrl not in [null, '', 'null']
+                                ? a.publicUrl
+                                : (a.sourceUrl not in [null, '', 'null'] ? a.sourceUrl : null) %}
+                            {% if url %}
+                                <img src="{{ url }}"
+                                    alt="{{ a.defaultAltText }}"
+                                    style="max-width:100%; max-height:200px; object-fit:contain;">
+                            {% endif %}
                         </div>
+
+                        {# ── Meta row ───────────────────────────────────── #}
                         <div class="mt-2 d-flex justify-content-between align-items-center">
                             {% if a.isPrimary %}
                                 <span class="badge bg-primary">Primary</span>
@@ -227,16 +237,68 @@
                             {% endif %}
                             <small class="text-muted">{{ a.mimeType ?? '' }}</small>
                         </div>
+
+                        {# ── Translations: ALL locales ─────────────────── #}
+                        {% if a.translations is empty %}
+                            <div class="mt-2 text-muted small">No translations.</div>
+                        {% else %}
+                            <details class="mt-2">
+                                <summary class="small">
+                                    Translations
+                                    <span class="badge bg-secondary">{{ a.translatedLanguages|length }}</span>
+                                </summary>
+                                <table class="table table-sm mb-0 mt-1" style="font-size:11px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Lang</th>
+                                            <th>Alt</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for code in a.translatedLanguages %}
+                                        {% set tr = a.translations[code] %}
+                                        <tr>
+                                            <td>
+                                                <code>{{ code }}</code>
+                                                <span class="text-muted d-block">{{ tr.languageLabel }}</span>
+                                            </td>
+                                            <td>
+                                                {% if tr.altText %}
+                                                    {{ tr.altText }}
+                                                {% else %}
+                                                    <span class="text-muted">—</span>
+                                                {% endif %}
+                                                {% if tr.title %}
+                                                    <div class="text-muted"><em>{{ tr.title }}</em></div>
+                                                {% endif %}
+                                                {% if tr.description %}
+                                                    <div class="text-muted">{{ tr.description }}</div>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </details>
+                        {% endif %}
+
+                        {# ── Actions ────────────────────────────────────── #}
                         <div class="mt-2 d-flex gap-1">
                             {% if not a.isPrimary %}
-                                <form method="post" action="{{ path('panel_products_asset_primary', {id: product.id, aid: a.id}) }}" class="flex-grow-1">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('asset-primary' ~ product.id ~ '-' ~ a.id) }}">
+                                <form method="post"
+                                    action="{{ path('panel_products_asset_primary', {id: product.id, aid: a.id}) }}"
+                                    class="flex-grow-1">
+                                    <input type="hidden" name="_token"
+                                        value="{{ csrf_token('asset-primary' ~ product.id ~ '-' ~ a.id) }}">
                                     <button class="btn btn-sm btn-outline-primary w-100">Set primary</button>
                                 </form>
                             {% endif %}
-                            <form method="post" action="{{ path('panel_products_asset_remove', {id: product.id, aid: a.id}) }}"
-                                  onsubmit="return confirm('Remove this image?');" class="flex-grow-1">
-                                <input type="hidden" name="_token" value="{{ csrf_token('asset-remove' ~ product.id ~ '-' ~ a.id) }}">
+                            <form method="post"
+                                action="{{ path('panel_products_asset_remove', {id: product.id, aid: a.id}) }}"
+                                onsubmit="return confirm('Remove this image?');"
+                                class="flex-grow-1">
+                                <input type="hidden" name="_token"
+                                    value="{{ csrf_token('asset-remove' ~ product.id ~ '-' ~ a.id) }}">
                                 <button class="btn btn-sm btn-outline-danger w-100">Remove</button>
                             </form>
                         </div>
@@ -249,26 +311,6 @@
     {% include 'panel/pim/product/_assets_panel.html.twig' with {
         product: product
     } only %}
-    <h3 class="h6">Add image by URL</h3>
-    <form method="post" action="{{ path('panel_products_asset_add', {id: product.id}) }}" class="row g-2">
-        <input type="hidden" name="_token" value="{{ csrf_token('asset-add' ~ product.id) }}">
-        <div class="col-md-6">
-            <input name="source_url" class="form-control" placeholder="https://example.com/image.jpg" required maxlength="2048">
-            <div class="form-text">Direct URL to an image file (jpg, png, webp, svg…).</div>
-        </div>
-        <div class="col-md-4">
-            <input name="alt_text_en" class="form-control" placeholder="Alt text (English)" maxlength="255">
-        </div>
-        <div class="col-md-2 d-flex align-items-center">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="set_as_primary" value="1" id="set_as_primary">
-                <label class="form-check-label small" for="set_as_primary">Set as primary</label>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <button class="btn btn-primary" style="background:var(--accent);border:none;">Add image</button>
-        </div>
-    </form>
 
     <hr />
 

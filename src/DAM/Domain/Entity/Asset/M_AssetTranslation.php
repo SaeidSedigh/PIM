@@ -17,7 +17,7 @@ class M_AssetTranslation
 
     #[ORM\ManyToOne(targetEntity: M_Asset::class, inversedBy: 'translations')]
     #[ORM\JoinColumn(name: 'asset_id', referencedColumnName: 'asset_id', nullable: false, onDelete: 'CASCADE')]
-    private M_Asset $asset;
+    private ?M_Asset $asset = null;
 
     #[ORM\Column(name: 'language', type: Types::STRING, length: 10)]
     private string $language = 'en';
@@ -33,7 +33,7 @@ class M_AssetTranslation
 
     public function getId(): ?int { return $this->id; }
 
-    public function getAsset(): M_Asset { return $this->asset; }
+    public function getAsset(): ?M_Asset { return $this->asset; }
     public function setAsset(M_Asset $a): self { $this->asset = $a; return $this; }
 
     public function getLanguage(): string { return $this->language; }

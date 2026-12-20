@@ -14,15 +14,22 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_product_category_primary', columns: ['product_id', 'is_primary'])]
 class M_ProductCategory
 {
-    #[ORM\Id, ORM\GeneratedValue, ORM\Column(name: 'product_category_id', type: Types::BIGINT)]
+    // #[ORM\Id, ORM\GeneratedValue, ORM\Column(name: 'product_category_id', type: Types::BIGINT)]
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(name: 'product_category_id')]
     private ?int $id = null;
 
+    // #[ORM\ManyToOne(targetEntity: M_Product::class, inversedBy: 'categoryLinks')]
+    // #[ORM\JoinColumn(name: 'product_id', referencedColumnName: 'product_id', nullable: false, onDelete: 'CASCADE')]
     #[ORM\ManyToOne(targetEntity: M_Product::class, inversedBy: 'categoryLinks')]
-    #[ORM\JoinColumn(name: 'product_id', referencedColumnName: 'product_id', nullable: false, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'product_id', referencedColumnName: 'product_id', nullable: false)]
     private M_Product $product;
 
+    // #[ORM\ManyToOne(targetEntity: M_Category::class)]
+    // #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'category_id', nullable: false, onDelete: 'RESTRICT')]
     #[ORM\ManyToOne(targetEntity: M_Category::class)]
-    #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'category_id', nullable: false, onDelete: 'RESTRICT')]
+    #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'category_id', nullable: false)]
     private M_Category $category;
 
     #[ORM\Column(name: 'is_primary', type: Types::BOOLEAN, options: ['default' => false])]

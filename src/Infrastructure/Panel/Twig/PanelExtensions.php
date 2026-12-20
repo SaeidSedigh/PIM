@@ -10,6 +10,10 @@ use App\Application\I18n\TranslationBankService;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
+use App\Application\I18n\Query\ListLanguagesQuery;
+use App\Application\I18n\QueryHandler\ListLanguagesHandler;
+use App\PIM\Domain\Entity\Product\Language\LanguageList;
+
 final class PanelExtensions extends AbstractExtension
 {
     private const ICONS = [
@@ -22,7 +26,8 @@ final class PanelExtensions extends AbstractExtension
 
     public function __construct(
         private readonly PanelMenuRegistry $registry,
-        private readonly TranslationBankService $bank) {}
+        private readonly TranslationBankService $bank,
+        private readonly ListLanguagesHandler $listLanguages,) {}
 
     public function getFunctions(): array
     {
@@ -30,7 +35,8 @@ final class PanelExtensions extends AbstractExtension
             new TwigFunction('panel_menu', [$this->registry, 'all']),
             new TwigFunction('panel_icon', [$this, 'icon'], ['is_safe' => ['html']]),
             new TwigFunction('panel_menu_is_active', [$this, 'isActive']),
-            new TwigFunction('panel_languages', [$this, 'languages'])
+            new TwigFunction('panel_languages', [$this, 'languages']),
+            new TwigFunction('asset_languages', [$this, 'assetLanguages'])
         ];
     }
     public function languages(): array { return $this->bank->allLanguages(); }
@@ -53,5 +59,31 @@ final class PanelExtensions extends AbstractExtension
         }
 
         return false;
+    }
+
+    public function assetLanguages(): array
+    {
+        $view = ($this->listLanguages)(new ListLanguagesQuery());
+        $raw  = $view->languages;   // array<string, LanguageView>
+
+        $ordered = [];
+        $seen    = [];
+
+        // 1. Known languages, in COMMON order
+        foreach (array_keys(LanguageList::COMMON) as $code) {
+            if (isset($raw[$code])) {
+                $ordered[$code] = $raw[$code]->label ?? LanguageList::COMMON[$code];
+                $seen[$code]    = true;
+            }
+        }
+
+        // 2. Anything else the app added at runtime — appended alphabetically
+        $extra = array_diff_key($raw, $seen);
+        ksort($extra);
+        foreach ($extra as $code => $view) {
+            $ordered[$code] = $view->label ?? strtoupper((string) $code);
+        }
+
+        return $ordered;
     }
 }

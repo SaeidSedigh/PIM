@@ -8,6 +8,7 @@ use App\PIM\Application\Query\Product\GetPublishedProductForApiQuery;
 use App\PIM\Application\Query\Product\ListPublishedProductsForApiQuery;
 use App\PIM\Application\QueryHandler\Product\GetPublishedProductForApiHandler;
 use App\PIM\Application\QueryHandler\Product\ListPublishedProductsForApiHandler;
+
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,14 +21,14 @@ final class ProductApiController extends AbstractController
 {
     private const DEFAULT_PER_PAGE = 50;
     private const MAX_PER_PAGE = 200;
-
     public function __construct(
         private readonly ListPublishedProductsForApiHandler $listHandler,
         private readonly GetPublishedProductForApiHandler $getHandler,
     ) {}
-
+    
     #[Route('', name: 'api_products_list', methods: ['GET'])]
-    public function list(Request $request): JsonResponse
+    public function list(Request $request,
+    ListPublishedProductsForApiQuery $query): JsonResponse
     {
         $page = max(1, $request->query->getInt('page', 1));
         $perPage = min(
@@ -52,7 +53,6 @@ final class ProductApiController extends AbstractController
             perPage: $perPage,
             updatedSince: $since,
         ));
-
         return $this->json($result);
     }
 
@@ -67,4 +67,6 @@ final class ProductApiController extends AbstractController
 
         return $this->json($view);
     }
+
+    
 }

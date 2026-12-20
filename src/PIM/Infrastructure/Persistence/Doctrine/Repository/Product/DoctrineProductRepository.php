@@ -171,32 +171,71 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
         $em->persist($product);
         $em->flush();
     }
-    public function findPublishedForApi(?\DateTimeImmutable $updatedSince,int $limit,int $offset): array {
+    public function findPublishedForApi(
+        ?\DateTimeImmutable $updatedSince,
+        int $limit,
+        int $offset,
+    ): array {
         $qb = $this->createQueryBuilder('p')
             ->leftJoin('p.translations', 't')->addSelect('t')
             ->leftJoin('p.seos', 's')->addSelect('s')
             ->leftJoin('p.assets', 'a')->addSelect('a')
+            ->leftJoin('a.translations', 'at')->addSelect('at')
             ->leftJoin('p.categoryLinks', 'cl')->addSelect('cl')
             ->leftJoin('cl.category', 'c')->addSelect('c')
             ->leftJoin('c.translations', 'ct')->addSelect('ct')
             ->leftJoin('p.manufacturer', 'm')->addSelect('m')
             ->leftJoin('p.brand', 'b')->addSelect('b')
             ->leftJoin('p.tradeItems', 'ti')->addSelect('ti')
+            ->leftJoin('ti.prices', 'tip')->addSelect('tip')
+            ->leftJoin('tip.priceList', 'tipl')->addSelect('tipl')
+            ->leftJoin('ti.vatRates', 'tiv')->addSelect('tiv')
+            ->leftJoin('ti.translations', 'tit')->addSelect('tit')
+            ->leftJoin('p.customClassAttachments', 'cca')->addSelect('cca')
+            ->leftJoin('cca.customClass', 'cc')->addSelect('cc')
+            ->leftJoin('cc.features', 'ccf')->addSelect('ccf')
+            ->leftJoin('ccf.translations', 'ccft')->addSelect('ccft')
+            ->leftJoin('ccf.values', 'ccv')->addSelect('ccv')
+            ->leftJoin('ccv.translations', 'ccvt')->addSelect('ccvt')
+            ->leftJoin('cca.values', 'ccav')->addSelect('ccav')
+            ->leftJoin('p.etimClasses', 'ec')->addSelect('ec')
+            ->leftJoin('ec.features', 'ecf')->addSelect('ecf')
+            ->leftJoin('ecf.featureTranslations', 'ecft')->addSelect('ecft')
+            ->leftJoin('ecf.unitTranslations', 'ecut')->addSelect('ecut')
+            ->leftJoin('ecf.valueTranslations', 'ecvt')->addSelect('ecvt')
+            ->leftJoin('ec.classTranslations', 'ecct')->addSelect('ecct')
+            ->leftJoin('ec.groupTranslations', 'ecgt')->addSelect('ecgt')
             ->andWhere('p.status = :status')
             ->andWhere('p.trashedOn IS NULL')
             ->setParameter('status', E_ProductStatus::Published)
-            ->orderBy('p.updatedAt', 'ASC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->distinct();
-        #throw new \DomainException((string)count($qb->getQuery()->getResult()));
+            ->orderBy('p.updatedAt', 'ASC');
+
         if ($updatedSince !== null) {
             $qb->andWhere('p.updatedAt > :since')
-               ->setParameter('since', $updatedSince);
+            ->setParameter('since', $updatedSince);
         }
 
-        return $qb->getQuery()->getResult();
+        $query = $qb->getQuery();
+
+        $paginator = new \Doctrine\ORM\Tools\Pagination\Paginator(
+            $query,
+            fetchJoinCollection: true,
+        );
+        $paginator->setUseOutputWalkers(true);
+
+        // Apply offset/limit to ROOT entities (products), not SQL rows
+        $paginator->getQuery()
+            ->setFirstResult($offset)
+            ->setMaxResults($limit);
+
+        $result = [];
+        foreach ($paginator as $product) {
+            $result[] = $product;
+        }
+
+        return $result;
     }
+
 
     public function countPublishedForApi(?\DateTimeImmutable $updatedSince): int
     {
@@ -220,12 +259,31 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
             ->leftJoin('p.translations', 't')->addSelect('t')
             ->leftJoin('p.seos', 's')->addSelect('s')
             ->leftJoin('p.assets', 'a')->addSelect('a')
+            ->leftJoin('a.translations', 'at')->addSelect('at')
             ->leftJoin('p.categoryLinks', 'cl')->addSelect('cl')
             ->leftJoin('cl.category', 'c')->addSelect('c')
             ->leftJoin('c.translations', 'ct')->addSelect('ct')
             ->leftJoin('p.manufacturer', 'm')->addSelect('m')
             ->leftJoin('p.brand', 'b')->addSelect('b')
             ->leftJoin('p.tradeItems', 'ti')->addSelect('ti')
+            ->leftJoin('ti.prices', 'tip')->addSelect('tip')
+            ->leftJoin('tip.priceList', 'tipl')->addSelect('tipl')
+            ->leftJoin('ti.vatRates', 'tiv')->addSelect('tiv')
+            ->leftJoin('ti.translations', 'tit')->addSelect('tit')
+            ->leftJoin('p.customClassAttachments', 'cca')->addSelect('cca')
+            ->leftJoin('cca.customClass', 'cc')->addSelect('cc')
+            ->leftJoin('cc.features', 'ccf')->addSelect('ccf')
+            ->leftJoin('ccf.translations', 'ccft')->addSelect('ccft')
+            ->leftJoin('ccf.values', 'ccv')->addSelect('ccv')
+            ->leftJoin('ccv.translations', 'ccvt')->addSelect('ccvt')
+            ->leftJoin('cca.values', 'ccav')->addSelect('ccav')
+            ->leftJoin('p.etimClasses', 'ec')->addSelect('ec')
+            ->leftJoin('ec.features', 'ecf')->addSelect('ecf')
+            ->leftJoin('ecf.featureTranslations', 'ecft')->addSelect('ecft')
+            ->leftJoin('ecf.unitTranslations', 'ecut')->addSelect('ecut')
+            ->leftJoin('ecf.valueTranslations', 'ecvt')->addSelect('ecvt')
+            ->leftJoin('ec.classTranslations', 'ecct')->addSelect('ecct')
+            ->leftJoin('ec.groupTranslations', 'ecgt')->addSelect('ecgt')
             ->andWhere('p.internalProductCode = :code')
             ->andWhere('p.status = :status')
             ->andWhere('p.trashedOn IS NULL')

@@ -474,35 +474,6 @@ final class ProductController extends AbstractController
     
     // ---- Media (assets) ----
 
-    #[Route('/{id}/assets/add', name: 'panel_products_asset_add', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function assetAdd(int $id, Request $request, AddProductImageByUrlHandler $add): Response
-    {
-        if (!$this->isCsrfTokenValid('asset-add' . $id, (string) $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $url = trim((string) $request->request->get('source_url', ''));
-        $altEn = $request->request->get('alt_text_en') ?: null;
-        $setPrimary = $request->request->getBoolean('set_as_primary');
-
-        try {
-            if ($url === '') {
-                throw new \DomainException('Image URL is required.');
-            }
-            ($add)(new AddProductImageByUrlCommand(
-                productId: $id,
-                sourceUrl: $url,
-                altTextEn: $altEn,
-                setAsPrimary: $setPrimary,
-            ));
-            $this->addFlash('success', 'Image added.');
-        } catch (\DomainException $e) {
-            $this->addFlash('error', $e->getMessage());
-        }
-
-        return $this->redirectToRoute('panel_products_show', ['id' => $id]);
-    }
-
     #[Route('/{id}/assets/{aid}/remove', name: 'panel_products_asset_remove',
         methods: ['POST'], requirements: ['id' => '\d+', 'aid' => '\d+'])]
     public function assetRemove(int $id, int $aid, Request $request, RemoveAssetHandler $remove): Response
@@ -717,33 +688,86 @@ final class ProductController extends AbstractController
     }
 
     // ---- ASSET UPLOADER ----
-    #[Route('/{id}/assets/upload', name: 'panel_products_asset_upload', methods: ['POST'])]
-    public function assetUpload(
+    #[Route('/{id}/assets/add', name: 'panel_products_asset_add', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function assetAdd(
         int $id,
         Request $request,
+        AddProductImageByUrlHandler $addByUrl,
         UploadProductAssetHandler $upload,
     ): Response {
-        if (!$this->isCsrfTokenValid('asset-upload' . $id, (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('asset-add' . $id, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
         }
 
-        $files = $request->files->get('files');
-        if ($files === null) {
-            $this->addFlash('error', 'No files selected.');
-            return $this->redirectToRoute('panel_products_show', ['id' => $id]);
+        // Pull the whole translations[...] tree from the POST body.
+        $rawTranslations = $request->request->all('translations');
+        $translations    = [];
+
+        foreach ($rawTranslations as $locale => $fields) {
+            if (!is_string($locale) || !is_array($fields)) {
+                continue;
+            }
+            $alt   = trim((string) ($fields['alt']         ?? ''));
+            $title = trim((string) ($fields['title']       ?? ''));
+            $desc  = trim((string) ($fields['description'] ?? ''));
+
+            if ($alt === '' && $title === '' && $desc === '') {
+                continue;   // nothing to write for this locale
+            }
+
+            $translations[$locale] = [
+                'alt'         => $alt   !== '' ? $alt   : null,
+                'title'       => $title !== '' ? $title : null,
+                'description' => $desc  !== '' ? $desc  : null,
+            ];
         }
-        if (!is_array($files)) {
-            $files = [$files];
-        }
+
+        $setPrimary = $request->request->getBoolean('set_as_primary');
+        $sourceType = (string) $request->request->get('source_type', 'upload');
 
         try {
-            $result = ($upload)(new UploadProductAssetCommand($id, $files));
+            if ($sourceType === 'url') {
+                $url = trim((string) $request->request->get('source_url', ''));
+                if ($url === '') {
+                    throw new \DomainException('Image URL is required.');
+                }
 
-            if ($result['uploaded'] > 0) {
-                $this->addFlash('success', sprintf('%d file(s) uploaded.', $result['uploaded']));
-            }
-            foreach ($result['errors'] as $err) {
-                $this->addFlash('error', $err);
+                ($addByUrl)(new AddProductImageByUrlCommand(
+                    productId:    $id,
+                    sourceUrl:    $url,
+                    translations: $translations,
+                    setAsPrimary: $setPrimary,
+                ));
+                $this->addFlash('success', 'Image added.');
+            } else {
+                $files = $request->files->get('files');
+                if ($files === null) {
+                    throw new \DomainException('No files selected.');
+                }
+                if (!is_array($files)) {
+                    $files = [$files];
+                }
+                $files = array_values(array_filter(
+                    $files,
+                    static fn ($f) => $f !== null && $f->getError() !== UPLOAD_ERR_NO_FILE,
+                ));
+                if ($files === []) {
+                    throw new \DomainException('No files selected.');
+                }
+
+                $result = ($upload)(new UploadProductAssetCommand(
+                    productId:    $id,
+                    files:        $files,
+                    translations: $translations,
+                    setAsPrimary: $setPrimary,
+                ));
+
+                if ($result['uploaded'] > 0) {
+                    $this->addFlash('success', sprintf('%d file(s) uploaded.', $result['uploaded']));
+                }
+                foreach ($result['errors'] as $err) {
+                    $this->addFlash('error', $err);
+                }
             }
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());

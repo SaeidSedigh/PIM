@@ -13,6 +13,12 @@ use App\PIM\Domain\Entity\ApiToken\M_ApiToken;
 use App\PIM\Domain\Repository\I_ApiTokenRepository;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWSProvider\JWSProviderInterface;
 
+
+use App\PIM\Domain\Enum\Audit\E_AuditAction;
+use App\PIM\Domain\Entity\Audit\M_AuditLog;
+use App\PIM\Application\Service\Audit\AuditRecorder;
+
+
 final readonly class CreateApiTokenHandler
 {
     private const MIN_TTL_DAYS = 1;
@@ -23,6 +29,7 @@ final readonly class CreateApiTokenHandler
         private I_WorkstationRepository $workstations,
         private I_ApiTokenRepository $tokens,
         private JWSProviderInterface $jwsProvider,
+        private AuditRecorder $audit
     ) {}
 
     public function __invoke(CreateApiTokenCommand $command): CreatedApiTokenResult
@@ -63,6 +70,13 @@ final readonly class CreateApiTokenHandler
 
         $this->tokens->save($token);
 
+        $this->audit->record(
+            entityType: M_AuditLog::ENTITY_AuditLog,
+            entityId: (int) $token->getId(),
+            action: E_AuditAction::Created,
+            actorUserId: $command->actorUserId ?? null,
+            reason: $command->reason ?? null,
+        );
         return new CreatedApiTokenResult(
             rawToken: $rawToken,
             view: new ApiTokenView(

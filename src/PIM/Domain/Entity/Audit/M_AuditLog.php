@@ -34,6 +34,7 @@ final class M_AuditLog implements JsonSerializable
     public const ENTITY_CustomClass   = 'custom_class';
     public const ENTITY_CustomFeature = 'custom_feature';
     public const ENTITY_ETIM          = 'etim_class';
+    public const ENTITY_AuditLog          = 'auditlog';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

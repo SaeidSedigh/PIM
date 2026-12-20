@@ -46,9 +46,57 @@ final readonly class AddProductImageByUrlHandler
             $t->setAltText($command->altTextEn);
             $asset->addTranslation($t);
         }
+        $translations = $command->translations;
 
+        // Fold the legacy altTextEn into the map if it was provided.
+        if ($command->altTextEn !== null && $command->altTextEn !== '') {
+            $translations['en'] ??= ['alt' => null, 'title' => null, 'description' => null];
+            $translations['en']['alt'] ??= $command->altTextEn;
+        }
+
+        foreach ($translations as $locale => $fields) {
+            $alt   = isset($fields['alt'])         ? trim((string) $fields['alt'])         : '';
+            $title = isset($fields['title'])       ? trim((string) $fields['title'])       : '';
+            $desc  = isset($fields['description']) ? trim((string) $fields['description']) : '';
+
+            if ($alt === '' && $title === '' && $desc === '') {
+                continue;
+            }
+
+            $tr = new M_AssetTranslation();
+            $tr->setLanguage($locale);
+            if ($alt   !== '') { $tr->setAltText($alt); }
+            if ($title !== '') { $tr->setTitle($title); }
+            if ($desc  !== '') { $tr->setDescription($desc); }
+
+            $asset->addTranslation($tr);
+        }
         $product->addAsset($asset);
 
+        $translations = $command->translations;
+        // Fold the legacy altTextEn into the map if it was provided.
+        if ($command->altTextEn !== null && $command->altTextEn !== '') {
+            $translations['en'] ??= ['alt' => null, 'title' => null, 'description' => null];
+            $translations['en']['alt'] ??= $command->altTextEn;
+        }
+
+        foreach ($translations as $locale => $fields) {
+            $alt   = isset($fields['alt'])         ? trim((string) $fields['alt'])         : '';
+            $title = isset($fields['title'])       ? trim((string) $fields['title'])       : '';
+            $desc  = isset($fields['description']) ? trim((string) $fields['description']) : '';
+
+            if ($alt === '' && $title === '' && $desc === '') {
+                continue;
+            }
+
+            $tr = new M_AssetTranslation();
+            $tr->setLanguage($locale);
+            if ($alt   !== '') { $tr->setAltText($alt); }
+            if ($title !== '') { $tr->setTitle($title); }
+            if ($desc  !== '') { $tr->setDescription($desc); }
+
+            $asset->addTranslation($tr);
+        }
         // If this is meant to be primary, unset any existing primary image first
         if ($asset->isPrimary()) {
             foreach ($existingImages as $img) {

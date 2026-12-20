@@ -276,7 +276,16 @@ class M_Product
      * returns iterable, not Collection, to prevent external ->add() calls.
      */
     /** @var Collection<int, M_ProductCategory> */
-    #[ORM\OneToMany(targetEntity: M_ProductCategory::class, mappedBy: 'product', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    // #[ORM\OneToMany(targetEntity: M_ProductCategory::class,
+    //  mappedBy: 'product',
+    //  cascade: ['persist', 'remove'],
+    //  orphanRemoval: true)]
+     #[ORM\OneToMany(
+        mappedBy: 'product',
+        targetEntity: M_ProductCategory::class,
+        orphanRemoval: true,
+    )]
+    #[ORM\OrderBy(['sortOrder' => 'ASC'])]
     private Collection $categoryLinks;
 
         /** @var Collection<int, M_ProductTranslation> */

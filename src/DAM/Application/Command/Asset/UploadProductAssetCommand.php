@@ -12,7 +12,13 @@ final readonly class UploadProductAssetCommand
      * @param UploadedFile[] $files
      */
     public function __construct(
-        public int $productId,
-        public array $files,
+        public int      $productId,
+        public array    $files,
+        public array    $translations = [],
+        public ?string  $altTextEn    = null,   // legacy — merged into $translations['en']['alt']
+        public bool     $setAsPrimary = false,
+        // audit:
+        public ?int $actorUserId = null,
+        public ?string $reason = null,
     ) {}
 }

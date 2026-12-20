@@ -9,6 +9,7 @@ use App\DAM\Domain\Entity\Asset\M_Asset;
 use App\DAM\Domain\Enum\Asset\E_AssetSourceType;
 use App\DAM\Domain\Enum\Asset\E_AssetType;
 use App\PIM\Domain\Repository\I_ProductRepository;
+use App\DAM\Domain\Entity\Asset\M_AssetTranslation;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -62,6 +63,7 @@ final readonly class UploadProductAssetHandler
         $errors = [];
 
         foreach ($command->files as $file) {
+            $translations = $command->translations;
             if (!$file->isValid()) {
                 $errors[] = $file->getClientOriginalName() . ': upload failed.';
                 continue;
@@ -129,7 +131,35 @@ final readonly class UploadProductAssetHandler
                     $asset->setHeightPx((int) $dimensions[1]);
                 }
             }
+            // Fold the legacy altTextEn into the map if it was provided.
+            if ($command->altTextEn !== null && $command->altTextEn !== '') {
+                $translations['en'] ??= ['alt' => null, 'title' => null, 'description' => null];
+                $translations['en']['alt'] ??= $command->altTextEn;
+            }
+            foreach ($translations as $locale => $fields) {
+                $alt   = isset($fields['alt'])         ? trim((string) $fields['alt'])         : '';
+                $title = isset($fields['title'])       ? trim((string) $fields['title'])       : '';
+                $desc  = isset($fields['description']) ? trim((string) $fields['description']) : '';
 
+                if ($alt === '' && $title === '' && $desc === '') {
+                    continue;
+                }
+
+                $tr = new M_AssetTranslation();
+                $tr->setLanguage($locale);
+                if ($alt   !== '') { $tr->setAltText($alt); }
+                if ($title !== '') { $tr->setTitle($title); }
+                if ($desc  !== '') { $tr->setDescription($desc); }
+
+                $asset->addTranslation($tr);
+            }
+            // Primary: explicit checkbox wins over the "first image auto-primary" rule.
+            // Only the first uploaded file gets the flag — a single checkbox can't
+            // mark several as primary.
+            if ($command->setAsPrimary && $i === 0) {
+                $this->assetRepo->clearPrimaryForProduct($command->productId);
+                $asset->setIsPrimary(true);
+            }
             $isFirstImage = $isImage && $existingImages === 0;
             $asset->setIsPrimary($isFirstImage);
             $asset->setSortOrder($existingImages + $uploaded);

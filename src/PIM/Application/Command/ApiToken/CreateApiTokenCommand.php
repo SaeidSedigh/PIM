@@ -11,5 +11,9 @@ final readonly class CreateApiTokenCommand
         public int $userId,
         public string $name,
         public int $ttlDays,
+        // audit:
+        public ?int $actorUserId = null,
+        public ?string $reason = null,
+        public ?string $workStationId = null
     ) {}
 }

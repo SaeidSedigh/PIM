@@ -1,21 +1,136 @@
-<h3 class="h6 mt-3">Upload files</h3>
-<form method="post"
-      action="{{ path('panel_products_asset_upload', {id: product.id}) }}"
-      enctype="multipart/form-data">
-    <input type="hidden" name="_token" value="{{ csrf_token('asset-upload' ~ product.id) }}">
-    <div class="row g-2">
-        <div class="col-md-8">
-            <input type="file" name="files[]" class="form-control" multiple
-                   accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm">
-            <div class="form-text">
-                Covers, screenshots, or promo videos. Max 50 MB each.
-                First image you upload becomes the primary automatically.
-            </div>
-        </div>
-        <div class="col-md-4">
-            <button class="btn btn-primary w-100" style="background:var(--accent);border:none;">
-                Upload
-            </button>
-        </div>
+{# ── Existing gallery list (keep whatever is currently here) ────────────── #}
+
+{# ── Unified add-asset form ──────────────────────────────────────────────── #}
+{% set languages = asset_languages() %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="h6 mb-0">Add asset</h3>
     </div>
-</form>
+    <div class="card-body">
+
+        <form method="post"
+              action="{{ path('panel_products_asset_add', {id: product.id}) }}"
+              enctype="multipart/form-data"
+              class="row g-2"
+              id="asset-add-form">
+
+            <input type="hidden" name="_token" value="{{ csrf_token('asset-add' ~ product.id) }}">
+
+            {# ── Source: upload vs URL ───────────────────────────────────── #}
+            <div class="col-12">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="source_type"
+                           value="upload" id="src_upload" checked>
+                    <label class="form-check-label" for="src_upload">Upload file</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="source_type"
+                           value="url" id="src_url">
+                    <label class="form-check-label" for="src_url">From URL</label>
+                </div>
+            </div>
+
+            <div class="col-md-12" data-source="url" hidden>
+                <input name="source_url" class="form-control"
+                       placeholder="https://example.com/image.jpg" maxlength="2048">
+                <div class="form-text">Direct URL to an image file (jpg, png, webp, svg…).</div>
+            </div>
+
+            <div class="col-md-12" data-source="upload">
+                <input type="file" name="files[]" class="form-control" multiple
+                       accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm">
+                <div class="form-text">
+                    Max 50 MB each. First image becomes primary automatically.
+                </div>
+            </div>
+
+            {# ── Translation fields per language ─────────────────────────── #}
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Translations</label>
+                <ul class="nav nav-tabs" role="tablist">
+                    {% for code, label in languages %}
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link{% if loop.first %} active{% endif %}"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#asset-lang-{{ code }}"
+                                    type="button" role="tab"
+                                    aria-controls="asset-lang-{{ code }}"
+                                    aria-selected="{{ loop.first ? 'true' : 'false' }}">
+                                {{ label }}
+                                <span class="badge bg-secondary ms-1">{{ code }}</span>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="tab-content border border-top-0 p-2">
+                    {% for code, label in languages %}
+                        <div class="tab-pane fade{% if loop.first %} show active{% endif %}"
+                             id="asset-lang-{{ code }}" role="tabpanel">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <input name="translations[{{ code }}][alt]"
+                                           class="form-control"
+                                           placeholder="Alt text ({{ label }})"
+                                           maxlength="255">
+                                </div>
+                                <div class="col-md-4">
+                                    <input name="translations[{{ code }}][title]"
+                                           class="form-control"
+                                           placeholder="Title — optional"
+                                           maxlength="255">
+                                </div>
+                                <div class="col-md-4">
+                                    <input name="translations[{{ code }}][description]"
+                                           class="form-control"
+                                           placeholder="Description — optional"
+                                           maxlength="2000">
+                                </div>
+                            </div>
+                            <div class="form-text mt-1">
+                                Leave blank to skip this language.
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ── Primary + submit ────────────────────────────────────────── #}
+            <div class="col-md-3 d-flex align-items-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="set_as_primary" value="1" id="set_as_primary">
+                    <label class="form-check-label small" for="set_as_primary">Set as primary</label>
+                </div>
+            </div>
+
+            <div class="col-md-2 ms-auto">
+                <button class="btn btn-primary w-100"
+                        style="background:var(--accent);border:none;">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const form = document.getElementById('asset-add-form');
+    if (!form) return;
+
+    const radios   = form.querySelectorAll('input[name="source_type"]');
+    const sections = form.querySelectorAll('[data-source]');
+    const urlInput  = form.querySelector('input[name="source_url"]');
+    const fileInput = form.querySelector('input[name="files[]"]');
+
+    function refresh() {
+        const active = form.querySelector('input[name="source_type"]:checked')?.value ?? 'upload';
+        sections.forEach(el => { el.hidden = el.dataset.source !== active; });
+        if (urlInput)  urlInput.disabled  = (active !== 'url');
+        if (fileInput) fileInput.disabled = (active !== 'upload');
+    }
+
+    radios.forEach(r => r.addEventListener('change', refresh));
+    refresh();
+})();
+</script>
